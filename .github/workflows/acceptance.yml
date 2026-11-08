@@ -1,8 +1,18 @@
 name: acceptance
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: acceptance-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   postgres-tracer:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17.11-alpine3.24
@@ -19,8 +29,8 @@ jobs:
       NIXVERT_FOUNDER_TOKEN: sandbox-ci-founder-token
       TEST_DATABASE_URL: postgresql://nixvert:sandbox-only@127.0.0.1:5432/nixvert
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
         with: {version: '0.9.14', python-version: '3.13'}
       - run: uv sync --frozen --extra dev
       - run: uv run --frozen --extra dev ruff check src tests ops
@@ -30,3 +40,69 @@ jobs:
       - run: uv run --frozen nixvert migrate
       - run: uv run --frozen nixvert sandbox-smoke --suffix ci-tracer --at 2026-11-05T10:00:00+00:00
       - run: uv run --frozen python ops/restore_drill.py --container '${{ job.services.postgres.id }}'
+      - name: Build commit-addressed private validation image
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 \
+            --label org.opencontainers.image.revision="$RELEASE_SHA" \
+            --label org.nixvert.release-scope=private-validation \
+            --label org.nixvert.schema-sha256="$(sha256sum src/nixvert/schema.sql | cut -d' ' -f1)" \
+            -t "nixvert-worker:ci-$RELEASE_SHA" .
+          docker run --rm --network host \
+            -e NIXVERT_DATABASE_URL -e NIXVERT_FOUNDER_TOKEN \
+            "nixvert-worker:ci-$RELEASE_SHA" health
+          docker image save "nixvert-worker:ci-$RELEASE_SHA" | gzip > worker-image.tar.gz
+          sha256sum worker-image.tar.gz > worker-image.tar.gz.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: validation-image-${{ github.sha }}
+          path: |
+            worker-image.tar.gz
+            worker-image.tar.gz.sha256
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+  deploy-validation:
+    needs: postgres-tracer
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: validation
+    concurrency:
+      group: nixvert-private-validation
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: validation-image-${{ github.sha }}
+      - name: Verify artifact and current main, then deploy only the worker
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.sha }}
+          DEPLOY_HOST: ${{ secrets.VALIDATION_HOST }}
+          DEPLOY_KEY: ${{ secrets.VALIDATION_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.VALIDATION_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          sha256sum --check worker-image.tar.gz.sha256
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$RELEASE_SHA"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/nixvert-validation"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/nixvert-validation" "$HOME/.ssh/known_hosts"
+          trap 'rm -f "$HOME/.ssh/nixvert-validation"' EXIT
+          digest="$(cut -d' ' -f1 worker-image.tar.gz.sha256)"
+          ssh -i "$HOME/.ssh/nixvert-validation" -o IdentitiesOnly=yes \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
+            "nixvert-deploy@$DEPLOY_HOST" "deploy $RELEASE_SHA $digest" \
+            < worker-image.tar.gz | tee deployment-receipt.json
+      - name: Save deployment receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: validation-deployment-${{ github.sha }}
+          path: deployment-receipt.json
+          retention-days: 30
+          if-no-files-found: ignore
