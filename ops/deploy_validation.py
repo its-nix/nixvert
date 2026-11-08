@@ -67,7 +67,33 @@ def validate_image_archive(path, commit):
             or labels.get("org.nixvert.release-scope") != "private-validation"
         ):
             raise ValueError("image provenance does not match private validation release")
-    return {"tag": tag, "image_id": "sha256:" + hashlib.sha256(config).hexdigest()}
+    return {
+        "tag": tag,
+        "image_id": "sha256:" + hashlib.sha256(config).hexdigest(),
+        "metadata": metadata,
+    }
+
+
+def verify_loaded_image(expected, loaded, schema_digest):
+    metadata = expected["metadata"]
+    original, actual = metadata["config"], loaded["Config"]
+    fields = ("User", "Entrypoint", "Cmd", "WorkingDir", "StopSignal", "Shell")
+    same = all(original.get(k) == actual.get(k) for k in fields)
+    same &= all(
+        (original.get(k) or {}) == (actual.get(k) or {})
+        for k in ("Labels", "Volumes", "ExposedPorts")
+    )
+    same &= (original.get("Env") or []) == (actual.get("Env") or [])
+    for k in ("Test", "Interval", "Timeout", "StartPeriod", "StartInterval", "Retries"):
+        default = [] if k == "Test" else 0
+        same &= (original.get("Healthcheck") or {}).get(k, default) == (
+            actual.get("Healthcheck") or {}
+        ).get(k, default)
+    same &= metadata.get("rootfs", {}).get("diff_ids", []) == loaded["RootFS"]["Layers"]
+    same &= loaded["Os"] == "linux" and loaded["Architecture"] == "amd64"
+    same &= actual.get("Labels", {}).get("org.nixvert.schema-sha256") == schema_digest
+    if not same:
+        raise ValueError("loaded runtime configuration/layer/schema identity mismatch")
 
 
 def canonical_image_archive(source, destination, commit):
@@ -198,20 +224,12 @@ def deploy(archive, commit):
         raise ValueError("host is not the expected private validation environment")
     backup = encrypted_backup(commit)
     run("docker", "load", "--input", str(archive))
-    actual_id = run("docker", "image", "inspect", "--format", "{{.Id}}", image["tag"])
-    schema = run(
-        "docker",
-        "image",
-        "inspect",
-        "--format",
-        '{{ index .Config.Labels "org.nixvert.schema-sha256" }}',
-        image["tag"],
+    loaded = json.loads(run("docker", "image", "inspect", image["tag"]))[0]
+    # Legacy Docker to containerd imports may reserialize non-runtime config fields.
+    verify_loaded_image(
+        image, loaded, Path("/etc/nixvert-validation.schema-sha256").read_text().strip()
     )
-    if (
-        actual_id != image["image_id"]
-        or schema != Path("/etc/nixvert-validation.schema-sha256").read_text().strip()
-    ):
-        raise ValueError("loaded image/config/schema identity mismatch")
+    actual_id = loaded["Id"]
     preflight = json.loads(
         run(
             "docker",
@@ -224,6 +242,8 @@ def deploy(archive, commit):
             "--read-only",
             "--tmpfs",
             "/tmp:rw,noexec,nosuid,size=32m",
+            "--tmpfs",
+            "/private-media:rw,noexec,nosuid,size=32m,uid=10001,gid=10001,mode=0700",
             "--cap-drop",
             "ALL",
             "--security-opt",
@@ -252,6 +272,7 @@ def deploy(archive, commit):
         "commit": commit,
         "image": image["tag"],
         "image_id": actual_id,
+        "artifact_config_id": image["image_id"],
         "previous_image": re.search(r"^NIXVERT_WORKER_IMAGE=(.*)$", previous, re.MULTILINE).group(
             1
         ),

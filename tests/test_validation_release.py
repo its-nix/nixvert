@@ -30,6 +30,7 @@ def image_archive(
                 "Labels": {
                     "org.opencontainers.image.revision": revision,
                     "org.nixvert.release-scope": "private-validation",
+                    "org.nixvert.schema-sha256": "c" * 64,
                 },
             },
         }
@@ -88,10 +89,9 @@ def test_receiver_verifies_expected_config_hash(tmp_path):
     result = module.validate_image_archive(path, COMMIT)
     with tarfile.open(path) as archive:
         manifest = json.load(archive.extractfile("manifest.json"))[0]
-    assert result == {
-        "tag": "nixvert-worker:ci-" + COMMIT,
-        "image_id": "sha256:" + manifest["Config"].removesuffix(".json"),
-    }
+    assert result["tag"] == "nixvert-worker:ci-" + COMMIT
+    assert result["image_id"] == "sha256:" + manifest["Config"].removesuffix(".json")
+    assert result["metadata"]["config"]["User"] == "worker"
 
 
 def test_receiver_bounds_compressed_and_expanded_input(tmp_path):
@@ -154,3 +154,28 @@ def test_final_health_failure_restores_previous_image_config(tmp_path, monkeypat
         module.activate_image(updated, previous, {"candidates": 12}, COMMIT, "backup.age")
     assert (tmp_path / "compose.env").read_text() == previous
     assert len(restarts) == 2
+
+
+def test_cross_engine_image_identity_checks_runtime_config_and_layers(tmp_path):
+    module = receiver()
+    path = image_archive(tmp_path / "image.tar")
+    with tarfile.open(path) as archive:
+        manifest = json.load(archive.extractfile("manifest.json"))[0]
+        original = json.load(archive.extractfile(manifest["Config"]))
+    expected = {"metadata": original, "image_id": "sha256:" + "1" * 64}
+    loaded = {
+        "Id": "sha256:" + "2" * 64,
+        "Os": "linux",
+        "Architecture": "amd64",
+        "Config": original["config"],
+        "RootFS": {"Type": "layers", "Layers": []},
+    }
+    # Docker's legacy-to-containerd conversion can reserialize metadata and change Id.
+    module.verify_loaded_image(expected, loaded, "c" * 64)
+    loaded["RootFS"]["Layers"] = ["sha256:" + "3" * 64]
+    with pytest.raises(ValueError, match="identity"):
+        module.verify_loaded_image(expected, loaded, "c" * 64)
+    loaded["RootFS"]["Layers"] = []
+    loaded["Config"] = dict(original["config"], User="root")
+    with pytest.raises(ValueError, match="identity"):
+        module.verify_loaded_image(expected, loaded, "c" * 64)

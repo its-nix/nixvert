@@ -1,0 +1,71 @@
+{
+  "private_repository": "https://github.com/its-nix/nixvert",
+  "actions": "https://github.com/its-nix/nixvert/actions",
+  "first_successful_pipeline": "https://github.com/its-nix/nixvert/actions/runs/42519415494",
+  "first_release": {
+    "status": "deployed",
+    "commit": "10a9fbe396cace06907010dbba7f275fdcc3fb69",
+    "image": "nixvert-worker:ci-10a9fbe396cace06907010dbba7f275fdcc3fb69",
+    "image_id": "sha256:bd0c61ab1e824fd9a8fdb45c114798d1b22782d89ec0d64699fe78dc25316212",
+    "artifact_config_id": "sha256:3876e18bd62e7a89a6f86c099c348bfb01d48dbb5b4af65def47fcb88306b0d8",
+    "previous_image": "nixvert-worker:validation-1fb8bc549e95",
+    "backup": "/var/lib/nixvert-releases/20261108T202605Z-10a9fbe396ca.dump.age",
+    "health": {
+      "database": "ready",
+      "schema_version": 2,
+      "mode": "sandbox",
+      "live_effects": "blocked"
+    },
+    "ledger": {
+      "discovery_hash": "320061ca32d6676f05f8ffaa4caf0462",
+      "candidates": 12,
+      "prospects": 1,
+      "orders": 0,
+      "marketing_effects": 0
+    }
+  },
+  "rollback_drill": {
+    "fixture_commit": "ffffffffffffffffffffffffffffffffffffffff",
+    "expected_failure": true,
+    "receiver_exit": 1,
+    "receipt": {
+      "status": "rolled_back",
+      "commit": "ffffffffffffffffffffffffffffffffffffffff",
+      "backup": "/var/lib/nixvert-releases/20261108T202715Z-ffffffffffff.dump.age"
+    },
+    "restored_image_id": "sha256:bd0c61ab1e824fd9a8fdb45c114798d1b22782d89ec0d64699fe78dc25316212",
+    "health": {
+      "database": "ready",
+      "schema_version": 2,
+      "mode": "sandbox",
+      "live_effects": "blocked"
+    },
+    "configuration_preserved": true,
+    "fixture_removed": true
+  },
+  "encrypted_database_restore": {
+    "encrypted_archive_bytes": 115781,
+    "new_database_restore_verified": true,
+    "restored_ledger": {
+      "discovery_hash": "320061ca32d6676f05f8ffaa4caf0462",
+      "candidates": 12,
+      "prospects": 1,
+      "orders": 0,
+      "marketing_effects": 0
+    },
+    "temporary_database_removed": true,
+    "media_note": "Database-only release snapshot; existing encrypted database/media backup remains separate."
+  },
+  "local_verification": {
+    "pytest": 53,
+    "ruff": "passed",
+    "actionlint": "passed"
+  },
+  "hosted_pr_verification": "https://github.com/its-nix/nixvert/actions/runs/42520098628",
+  "deployment_key": "Dedicated forced-command nixvert-deploy key; no root key, app/provider secret or Docker group",
+  "deployment_environment": "validation, main-only branch policy",
+  "branch_protection": "GitHub returned HTTP403 requiring plan upgrade; repository stayed private and billing unchanged. Workflow test dependency and main/environment restrictions remain active.",
+  "limits": "Only the worker image is deployed. Schema hash, Compose configuration, PostgreSQL, secrets, volumes, resource/egress limits and unrelated products are outside deployment scope.",
+  "other_service_check": "Algua HTTP 200 after deployment",
+  "remaining": "No public dashboard or recurring discovery agent. Sender/domain, true creative buyer fit, Higgsfield account/assets/quote and recurring off-host backup scheduling remain pending."
+}
