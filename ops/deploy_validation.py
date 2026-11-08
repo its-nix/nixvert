@@ -242,6 +242,8 @@ def deploy(archive, commit):
             "--read-only",
             "--tmpfs",
             "/tmp:rw,noexec,nosuid,size=32m",
+            "--tmpfs",
+            "/private-media:rw,noexec,nosuid,size=32m,uid=10001,gid=10001,mode=0700",
             "--cap-drop",
             "ALL",
             "--security-opt",
