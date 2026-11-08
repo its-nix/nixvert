@@ -1,0 +1,12 @@
+.git
+.venv
+.env*
+state
+private
+private-media
+backups
+evidence
+__pycache__
+.pytest_cache
+
+.ruff_cache

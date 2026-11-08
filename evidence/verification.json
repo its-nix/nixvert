@@ -1,0 +1,17 @@
+{
+  "verified_at": "2026-11-05T18:30:18.765556+00:00",
+  "mode": "sandbox",
+  "test_result": "............................                                             [100%]\n28 passed in 12.18s",
+  "lint": "All checks passed!",
+  "postgres": "17.11",
+  "docker_full_seam": "order_4d07edab064147868d3160852660cdf7",
+  "encrypted_restore": true,
+  "internal_demo_count": 3,
+  "actual_paid_media_api_spend_cents": 0,
+  "live_outbound": "blocked",
+  "live_payment": "blocked",
+  "real_media_smoke": "blocked",
+  "nixkit_workflow": "source not located; conformity unverified",
+  "spec_sha256": "a8a507b3026da27609c1335514c2877d09627851f1d3599cdc9a6366a3017c4a",
+  "workload_state": "local PostgreSQL available; background sandbox worker stopped after checks; no production deployment"
+}

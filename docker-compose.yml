@@ -1,0 +1,60 @@
+# Local sandbox only. See docs/deploy-and-rollback.md for dedicated-host release gates.
+services:
+  postgres:
+    image: postgres:17.11-alpine3.24
+    environment:
+      POSTGRES_DB: nixvert
+      POSTGRES_USER: nixvert
+      POSTGRES_PASSWORD: sandbox-only
+    ports: ["127.0.0.1:55439:5432"]
+    volumes: ["nixvert-pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nixvert -d nixvert"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    networks: [worker_db]
+
+  worker:
+    build: .
+    profiles: ["app"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      NIXVERT_DATABASE_URL: postgresql://nixvert:sandbox-only@postgres:5432/nixvert
+      NIXVERT_FOUNDER_TOKEN: ${NIXVERT_FOUNDER_TOKEN:-sandbox-founder-token-change-me}
+      NIXVERT_SANDBOX_PAYMENT_SECRET: ${NIXVERT_SANDBOX_PAYMENT_SECRET:-sandbox-payment-secret-change-me}
+      NIXVERT_MODE: sandbox
+      NIXVERT_MEDIA_DIR: /private-media
+    volumes: ["nixvert-media:/private-media"]
+    command: ["worker-loop", "--interval", "30"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [worker_db]
+
+  hermes:
+    # Operator supplies a reviewed image pinned by digest; this service is never a busybox mock.
+    image: ${NIXVERT_HERMES_IMAGE:-nixvert-hermes-unconfigured:blocked}
+    profiles: ["hermes"]
+    environment:
+      HERMES_HOME: /home/hermes/.hermes
+    volumes:
+      - hermes-home:/home/hermes/.hermes
+      - ./config/hermes:/proposal-config:ro
+    # Dedicated LLM/Discord credentials are configured in this separate volume after approval.
+    # No DB URL, founder token, provider keys, private media or Docker socket.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [hermes_egress]
+
+volumes:
+  nixvert-pgdata:
+  nixvert-media:
+  hermes-home:
+networks:
+  worker_db:
+  hermes_egress:

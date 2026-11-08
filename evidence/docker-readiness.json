@@ -1,0 +1,64 @@
+{
+  "mode": "sandbox",
+  "outbound": "blocked",
+  "payment": "blocked",
+  "media": "blocked",
+  "production": "blocked",
+  "reason": "only sandbox adapters tested; external account approvals and real smoke absent",
+  "evidence_recorded": [
+    {
+      "gate": "legal_seller",
+      "simulated": true,
+      "expires_at": "2026-11-06T10:00:00+00:00"
+    },
+    {
+      "gate": "provider_business_model",
+      "simulated": true,
+      "expires_at": "2026-11-06T10:00:00+00:00"
+    },
+    {
+      "gate": "invoicing",
+      "simulated": true,
+      "expires_at": "2026-11-06T10:00:00+00:00"
+    },
+    {
+      "gate": "customer_terms",
+      "simulated": true,
+      "expires_at": "2026-11-06T10:00:00+00:00"
+    },
+    {
+      "gate": "sender_authenticated",
+      "simulated": true,
+      "expires_at": "2026-11-06T10:00:00+00:00"
+    },
+    {
+      "gate": "postal_address",
+      "simulated": true,
+      "expires_at": "2026-11-06T10:00:00+00:00"
+    },
+    {
+      "gate": "email_compliance",
+      "simulated": true,
+      "expires_at": "2026-11-06T10:00:00+00:00"
+    }
+  ],
+  "required_gates": {
+    "outbound": [
+      "sender_authenticated",
+      "postal_address",
+      "email_compliance"
+    ],
+    "payment": [
+      "legal_seller",
+      "provider_business_model",
+      "invoicing",
+      "customer_terms"
+    ],
+    "media": [
+      "media_account_rights",
+      "media_pricing_quotas",
+      "media_export_smoke"
+    ]
+  },
+  "nixkit_workflow": "not located; path/link requested"
+}

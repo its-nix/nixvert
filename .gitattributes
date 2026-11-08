@@ -1,0 +1,2 @@
+# Preserve Markdown's intentional two-space hard line breaks in source documents.
+*.md whitespace=-blank-at-eol

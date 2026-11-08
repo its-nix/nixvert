@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-07",
+  "authorization": "Founder explicitly requested stopping PDM, Hatch and current Nix company OS; future company OS should be Hermes-first",
+  "expiry": {
+    "month": "2027-01",
+    "source": "Founder statement",
+    "exact_day": "unknown",
+    "target": "Prepare permanent mother VPS and migration in December 2026, before January expiry; add venture VPSs as they scale"
+  },
+  "before": {
+    "available_ram_gib": 2.4,
+    "disk_used_gb": 53,
+    "disk_available_gb": 44,
+    "containers_running": 11
+  },
+  "changes": {
+    "compose_projects_stopped": {
+      "pdm": 4,
+      "hatch": 3,
+      "nix-os": 4
+    },
+    "container_restart_policy": "no",
+    "legacy_timers_disabled": [
+      "docker-autorestart.timer",
+      "server-bugfix.timer"
+    ],
+    "paired_services_stopped": [
+      "docker-autorestart.service",
+      "server-bugfix.service"
+    ],
+    "data_images_code_and_containers": "retained",
+    "docker_prune_performed": false
+  },
+  "exits": {
+    "nix-os-hermes-1": 0,
+    "nix-os-paperclip-1": 0,
+    "nix-os-specialist-worker-1": 0,
+    "nix-os-postgres-1": 0,
+    "hatch-worker-1": 137,
+    "hatch-web-1": 137,
+    "hatch-db-1": 0,
+    "pdm-caddy-1": 0,
+    "pdm-grafana-1": 0,
+    "pdm-backend-1": 143,
+    "pdm-db-1": 0
+  },
+  "shutdown_note": "Hatch app containers required forced termination after 30-second grace; all three databases exited cleanly. Reconcile pending Hatch work before restarting.",
+  "after": {
+    "available_ram_gib": 7.0,
+    "used_ram_mib": 739,
+    "running_docker_containers": 0,
+    "disk_used_gb": 53,
+    "disk_available_gb": 44,
+    "mount_paths_present": true
+  },
+  "remaining": [
+    "Algua web service",
+    "Algua research/leap/forage timers",
+    "Three Nix landing-page benchmark static servers",
+    "Generic server monitor",
+    "nginx",
+    "Tailscale",
+    "SSH",
+    "Normal OS services"
+  ],
+  "workload_findings": {
+    "PDM": "Pulse predictive-maintenance smart-building demo, simulator enabled every 60s; TimescaleDB about 10 GB and shared_buffers about 1.94 GiB; four containers used about 2.7 GiB combined",
+    "Hatch": "Children short-form media studio, worker/dashboard/Postgres; runtime media provider fake; about 250 MiB combined and 9 MB DB",
+    "Nix company OS": "Hermes Chief of Staff plus Paperclip, specialist worker and PostgreSQL; about 1.9 GiB combined, Paperclip DB about 32 MB; stopped together because deployed Hermes is Paperclip-integrated",
+    "Algua": "Quantitative-research platform; read-only web monitor roughly 228 MiB; scheduled research/leap/forage each have 4 GiB memory ceiling; preserved",
+    "Benchmarks": "Three static Nix landing-page comparison sites, about 31 MiB combined; preserved"
+  },
+  "recovery_manifest_on_vps": "/var/backups/nix-retirement/20261107T170752Z.json",
+  "off_host_backup": "Not created by retirement; retained databases/media must be exported and restore-verified before server expiry",
+  "playbook_url": "https://docs.google.com/document/d/1-LQeJGOjKe27s0KhOThkHA7IChhSEInxJ5NPw0QU4R8",
+  "followup": "Future Hermes-first company OS not implemented by this retirement",
+  "followup_verification": {
+    "all_11_targets_still_stopped": true,
+    "all_restart_policies_no": true,
+    "legacy_timers_inactive_and_disabled": true,
+    "running_docker_containers": 0,
+    "algua_web_and_three_timers_active": true,
+    "algua_http_status": 200,
+    "nginx_tailscale_and_generic_monitor_active": true,
+    "available_ram_gib": 7.1,
+    "used_ram_mib": 702,
+    "playbook_readback_verified": true
+  }
+}

@@ -1,0 +1,52 @@
+# Temporary private validation only; no live adapters, public ports or agent runtime.
+name: nixvert-validation
+services:
+  postgres:
+    image: ${NIXVERT_POSTGRES_IMAGE:?pinned PostgreSQL image required}
+    env_file: [postgres.env]
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=30]
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U nixvert_owner -d nixvert"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    cpus: 0.25
+    mem_limit: 384m
+    memswap_limit: 384m
+    pids_limit: 100
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [NET_RAW]
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "2"}}
+    networks: [private]
+
+  worker:
+    image: ${NIXVERT_WORKER_IMAGE:?locally loaded reviewed worker image required}
+    pull_policy: never
+    env_file: [worker.env]
+    depends_on:
+      postgres: {condition: service_healthy}
+    command: [worker-loop, --interval, "30"]
+    volumes: ["media:/private-media"]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.25
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 64
+    init: true
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "2"}}
+    networks: [private]
+
+networks:
+  private:
+    internal: true
+volumes:
+  database:
+  media:

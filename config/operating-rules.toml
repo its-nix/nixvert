@@ -1,0 +1,32 @@
+# Nixvert operating rules (mirror of spec gates; code enforces these).
+[offer]
+price_cents = 49900
+currency = "USD"
+videos = 2
+concepts = 3
+video_seconds_min = 10
+video_seconds_max = 15
+revision_rounds_per_video = 1
+delivery_hours = 72
+revision_window_days = 7
+refund_none_cents = 49900
+refund_one_cents = 24950
+
+[outreach]
+max_new_per_day = 20
+max_followups = 2
+followup_business_days = [3, 7]
+cohorts = ["performance-agencies", "dtc-ecommerce", "local-services"]
+
+[budget]
+first_week_cap_cents = 25000
+
+[lead_scoring]
+active_advertiser = 25
+segment_fit = 25
+creative_opportunity = 20
+decision_maker_reachable = 15
+recurring_need = 15
+
+[timeouts]
+approval_hours = 24

@@ -1,0 +1,13 @@
+{
+  "advertiser": "Sample & Co / Demo",
+  "country": "US",
+  "links": {
+    "advertiser_website": "https://example.com/product",
+    "meta_ad_library": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=Sample+%26+Co+%2F+Demo",
+    "public_web_search": "https://www.google.com/search?q=%22Sample+%26+Co+%2F+Demo%22+ads"
+  },
+  "network_requests": 0,
+  "meta_api_connected": false,
+  "verification": "Links only; no page, advertiser identity, active ad or performance has been verified.",
+  "next_action": "Review the actual advertiser/page; retain ad/source URLs, observation time and rights notes. Use add-prospect and record-audit only with the required factual evidence."
+}

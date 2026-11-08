@@ -1,0 +1,42 @@
+{
+  "purpose": "internal integration test; not a live paid customer",
+  "advertiser": {
+    "name": null,
+    "website": null,
+    "owner_or_permission_evidence": null,
+    "public_ad_reference_urls": [],
+    "observed_at": null
+  },
+  "test_contacts": {
+    "controlled_recipient_inbox": null,
+    "sender_mailbox": null,
+    "sender_domain_authentication_evidence": null
+  },
+  "brief": {
+    "product": null,
+    "audience": null,
+    "desired_action": null,
+    "brand_guidelines": null,
+    "approved_claims_with_evidence": {},
+    "mandatory_disclosures": [],
+    "licensed_assets": [],
+    "signoff_evidence": null
+  },
+  "media": {
+    "provider": "Higgsfield; account capabilities to be verified",
+    "model": null,
+    "quote_evidence": null,
+    "approved_maximum_real_cost_cents": null,
+    "currency": "USD",
+    "concepts": 3,
+    "final_videos": 2,
+    "aspect_ratio": "9:16",
+    "duration_seconds_each": "10–15",
+    "included_revision_rounds_per_video": 1
+  },
+  "payment_mode": "provider sandbox only; no live customer charge",
+  "actual_paid_status": false,
+  "actual_collected_revenue_cents": 0,
+  "credentials": "Configure separately in ignored environment/secret storage; never put values in this packet",
+  "status": "unfilled planning template; not a valid worker request or approval"
+}

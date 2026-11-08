@@ -1,0 +1,17 @@
+{
+  "document": "docs/nixvert-architecture.html",
+  "external_requests": [],
+  "checks": [
+    "all section anchors and relative document links resolve",
+    "all 10 architecture nodes update the visible responsibility panel",
+    "all eight business steps update their explanations",
+    "diagram controls support keyboard activation",
+    "desktop renders without page-level horizontal overflow",
+    "mobile renders without page-level horizontal overflow",
+    "print stylesheet preserves content and hides its action control",
+    "no JavaScript runtime errors",
+    "self-contained file makes no external network requests"
+  ],
+  "status": "passed",
+  "screenshots": "ignored state/architecture-qa/; desktop and mobile manually inspected separately"
+}

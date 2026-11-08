@@ -1,0 +1,31 @@
+{
+  "verified_at": "2026-11-08T19:57:55.380Z",
+  "drive_document_url": "https://docs.google.com/document/d/1akD3O4hb2r4GAFYwFa9ovwlLGPndIPCCIw8zsYIX0Sw",
+  "drive_document_id": "1akD3O4hb2r4GAFYwFa9ovwlLGPndIPCCIw8zsYIX0Sw",
+  "parent_folder_id": "125bdQofxlmu4Yv83nJdVmAmkWRzhFkMU",
+  "candidate_rows": 9,
+  "observed_ad_links": 9,
+  "ad_observations_date": "2026-11-07",
+  "native_table_verified": true,
+  "ci": {
+    "definition_present": true,
+    "git_commits": 0,
+    "git_remote_configured": false,
+    "hosted_run_verified": false
+  },
+  "deployment": {
+    "method": "manual image build and transfer",
+    "worker": "healthy",
+    "postgres": "healthy",
+    "live_effects": "blocked"
+  },
+  "pipeline": {
+    "research_candidates": 12,
+    "verified_active_advertisers": 9,
+    "verified_buyer_contacts": 0,
+    "crm_prospects": 0,
+    "email_effects": 0,
+    "orders": 0,
+    "video_jobs": 0
+  }
+}

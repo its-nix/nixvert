@@ -1,0 +1,112 @@
+{
+  "mode": "sandbox",
+  "real_video_smoke": false,
+  "order_id": "order_4d07edab064147868d3160852660cdf7",
+  "outbound_receipt": {
+    "kind": "email",
+    "provider": "sandbox",
+    "simulated": true,
+    "occurred_at": "2026-11-05T10:00:00+00:00",
+    "provider_id": "sim-7d0b16935b9ff10d6c82",
+    "payload_hash": "390abb00659a14ea913b279e098daddd70567adc520621ee42c31d9101f84223",
+    "operation_key": "email:prospect_9a6f4ac73fd24347a8bff20ec60e8857:0"
+  },
+  "delivery_receipt": {
+    "provider": "sandbox",
+    "provider_id": "sim-29a5497c4bfffbbc80fa",
+    "operation_key": "delivery:order_4d07edab064147868d3160852660cdf7:0:0",
+    "kind": "delivery",
+    "payload_hash": "90aa621a06eac090eec046696b3e2b22b79377862ac6c282ca9d63ee95ebef06",
+    "simulated": true,
+    "occurred_at": "2026-11-05T10:00:00+00:00"
+  },
+  "budget": {
+    "cap_cents": 25000,
+    "confirmed_cents": 1000,
+    "reserved_cents": 0,
+    "available_cents": 24000
+  },
+  "economics": {
+    "acceptance_notes": "synthetic acceptance; no campaign data",
+    "campaign_results": null,
+    "result_evidence": null,
+    "learning_basis": "acceptance only",
+    "retention_next_action": {
+      "owner": "sandbox-operator",
+      "next_action_at": "2026-11-08T10:00:00+00:00",
+      "action": "review actual feedback and propose fresh hypotheses; no automatic send"
+    },
+    "human_minutes": 15,
+    "payment_fee_cents": 1500,
+    "other_cost_cents": 0,
+    "refunds_cents": 0,
+    "media_cents": 1000,
+    "estimated_labor_cents": 500,
+    "contribution_cents": 46900,
+    "simulated": true
+  },
+  "live_readiness": {
+    "mode": "sandbox",
+    "outbound": "blocked",
+    "payment": "blocked",
+    "media": "blocked",
+    "production": "blocked",
+    "reason": "only sandbox adapters tested; external account approvals and real smoke absent",
+    "evidence_recorded": [
+      {
+        "gate": "legal_seller",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "provider_business_model",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "invoicing",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "customer_terms",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "sender_authenticated",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "postal_address",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "email_compliance",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      }
+    ],
+    "required_gates": {
+      "outbound": [
+        "sender_authenticated",
+        "postal_address",
+        "email_compliance"
+      ],
+      "payment": [
+        "legal_seller",
+        "provider_business_model",
+        "invoicing",
+        "customer_terms"
+      ],
+      "media": [
+        "media_account_rights",
+        "media_pricing_quotas",
+        "media_export_smoke"
+      ]
+    },
+    "nixkit_workflow": "not located; path/link requested"
+  }
+}

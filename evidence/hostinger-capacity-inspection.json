@@ -1,0 +1,75 @@
+{
+  "observed_at_utc": "2026-11-07T16:49:14Z",
+  "method": "Read-only SSH inspection and existing sysstat history; no load test, service changes, secret contents or application data read",
+  "host": {
+    "provider": "Existing Hostinger VPS per founder",
+    "os": "Ubuntu 24.04.4 LTS",
+    "logical_cpus": 2,
+    "ram_gib": 7.8,
+    "available_ram_gib_during_inspection": [
+      2.2,
+      2.3
+    ],
+    "swap_bytes": 0,
+    "root_disk_gb": 96,
+    "root_used_gb": 53,
+    "root_available_gb": 44,
+    "inode_used_percent": 6
+  },
+  "existing_workloads": {
+    "running_containers": 11,
+    "projects": [
+      "Nix company OS",
+      "Hatch",
+      "PDM"
+    ],
+    "other_work": "Host services and scheduled research jobs also present",
+    "containers_without_memory_limit": 10,
+    "capped_container": "Nix specialist worker: 2 GiB RAM, 1 CPU",
+    "largest_observed_container_ram_gib": {
+      "PDM database": 2.256,
+      "Paperclip": 1.102
+    }
+  },
+  "history": [
+    {
+      "date": "2026-11-06",
+      "samples": 143,
+      "average_cpu_idle_percent": 71.18,
+      "lowest_sampled_cpu_idle_percent": 44.02,
+      "minimum_available_ram_kib": 2146072
+    },
+    {
+      "date": "2026-11-07",
+      "through_utc": "16:40:03",
+      "samples": 101,
+      "average_cpu_idle_percent": 72.37,
+      "lowest_sampled_cpu_idle_percent": 53.43,
+      "minimum_available_ram_kib": 2289692
+    }
+  ],
+  "recovery": {
+    "current_container_oom_killed_flags": 0,
+    "current_container_restart_counts": 0,
+    "matching_kernel_oom_lines_last_7_days_available_journal": 0,
+    "latest_archive_in_inspected_nix_os_local_backup_directory": "2026-10-20T00:21:26Z",
+    "root_backup_related_cron_entries": 1,
+    "off_host_backup_and_restore_status": "Not verified; default root rclone listremotes empty. Other configuration or Hostinger account-side backups not ruled out."
+  },
+  "decision": "Defer new VPS purchase; reuse existing host for umbrella pages and bounded validation. Full autonomous/live Nixvert runtime still requires its original separate-VPS isolation or an explicit revision.",
+  "provisional_trial_envelope_not_applied": {
+    "total_cpu_cores": 0.5,
+    "total_memory_mib": 768,
+    "initial_data_allowance_gb": 5,
+    "minimum_target_host_available_ram_gib": 1,
+    "note": "Proposed conservative admission envelope; measure real workload before accepting it"
+  },
+  "drive": "Playbook/assets/reports and encrypted consistent backup archives; live PostgreSQL and working volumes remain on local server storage. Scheduled VPS-to-Drive auth not configured.",
+  "playbook_url": "https://docs.google.com/document/d/1-LQeJGOjKe27s0KhOThkHA7IChhSEInxJ5NPw0QU4R8",
+  "limitations": [
+    "Periodic history can miss spikes",
+    "No paid traffic or rendering capacity test",
+    "No provider billing/renewal/domain/email entitlement inspection",
+    "No changes or deployments performed"
+  ]
+}

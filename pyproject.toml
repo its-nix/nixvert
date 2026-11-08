@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nixvert"
+version = "0.1.0"
+description = "Nixvert deterministic worker: agent-operated creative service tracer bullet (sandbox/fail-closed)"
+requires-python = ">=3.11"
+dependencies = [
+  "psycopg[binary]>=3.1",
+  "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pillow>=13.0.0",
+    "pytest>=8",
+    "pytest-timeout",
+    "ruff>=0.17.3",
+]
+
+[project.scripts]
+nixvert = "nixvert.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nixvert"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

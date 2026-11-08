@@ -1,0 +1,32 @@
+name: acceptance
+on: [push, pull_request]
+jobs:
+  postgres-tracer:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.11-alpine3.24
+        env:
+          POSTGRES_USER: nixvert
+          POSTGRES_PASSWORD: sandbox-only
+          POSTGRES_DB: nixvert
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U nixvert -d nixvert"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      NIXVERT_DATABASE_URL: postgresql://nixvert:sandbox-only@127.0.0.1:5432/nixvert
+      NIXVERT_FOUNDER_TOKEN: sandbox-ci-founder-token
+      TEST_DATABASE_URL: postgresql://nixvert:sandbox-only@127.0.0.1:5432/nixvert
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: '0.9.14', python-version: '3.13'}
+      - run: uv sync --frozen --extra dev
+      - run: uv run --frozen --extra dev ruff check src tests ops
+      - run: uv run --frozen --extra dev pytest
+      - run: uv run python ops/validate_workflow.py config/hermes/proposal-workflow.json
+      - run: sudo apt-get update && sudo apt-get install -y age
+      - run: uv run --frozen nixvert migrate
+      - run: uv run --frozen nixvert sandbox-smoke --suffix ci-tracer --at 2026-11-05T10:00:00+00:00
+      - run: uv run --frozen python ops/restore_drill.py --container '${{ job.services.postgres.id }}'

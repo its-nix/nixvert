@@ -1,0 +1,11 @@
+{
+  "business_name": "Example advertiser — replace before import",
+  "website": "https://advertiser.example/",
+  "cohort": "dtc-ecommerce",
+  "source": "https://advertiser.example/about",
+  "source_observation": "Replace with a factual observation from the cited page; do not infer advertising.",
+  "observed_at": "2026-11-07T17:00:00+00:00",
+  "owner": "growth",
+  "next_action_at": "2026-11-08T17:00:00+00:00",
+  "deadline_at": "2026-11-09T17:00:00+00:00"
+}

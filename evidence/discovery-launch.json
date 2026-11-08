@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-07",
+  "scope": "Supervised advertiser discovery first; private shared-host sandbox, not commercial launch or autonomous source collection",
+  "source_fingerprint": "1fb8bc549e959543b3392a214396c6469390279eade9340f54fbed0a0282efd2",
+  "worker_image": "nixvert-worker:validation-1fb8bc549e95",
+  "worker_image_id": "sha256:f82d4b9c21384cb1d0855d052955f1cbdbd7ab9b9a0f246133a9eb61d7ac8b5a",
+  "postgres_image": "postgres@sha256:4717f90960a225c2d1c5dac50508c401230f693ff626e06e84e6db0a68ded508",
+  "deployment": {
+    "path": "/opt/nixvert-validation",
+    "services": [
+      "postgres",
+      "worker"
+    ],
+    "health": "healthy",
+    "schema_version": 2,
+    "mode": "sandbox",
+    "published_ports": [],
+    "network_internal": true,
+    "external_connect_test_errno": 101,
+    "worker_read_only_root": true,
+    "worker_nonroot": true,
+    "app_db_role": "nixvert_app",
+    "app_db_superuser": false,
+    "app_db_createdb": false,
+    "app_db_createrole": false,
+    "combined_cpu_limit": 0.5,
+    "combined_memory_limit_mib": 640,
+    "observed_worker_memory_mib": 29.56,
+    "observed_postgres_memory_mib": 24.09,
+    "provider_credentials_installed": false
+  },
+  "discovery": {
+    "real_public_source_candidates": 12,
+    "per_cohort": {
+      "performance-agencies": 4,
+      "dtc-ecommerce": 4,
+      "local-services": 4
+    },
+    "reviewed_factors": [
+      "segment_fit"
+    ],
+    "scores": [
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25
+    ],
+    "active_ad_verified": 0,
+    "contacts_collected": 0,
+    "promoted": 0,
+    "marketing_effects": 0,
+    "incomplete_candidate_promotion": "rejected on deployed CLI",
+    "unattended_scout_enabled": false,
+    "meta_api_connected": false,
+    "source_collection": "Supervised connected-web research with official-site citations stored privately; search links are not verified ad evidence"
+  },
+  "verification": {
+    "pytest": "40 passed in 10.68s, real PostgreSQL",
+    "ruff": "All checks passed",
+    "discovery_cases": 9,
+    "credential_bundle_cases": 3,
+    "deployed_sandbox_seam": "passed; evidence/shared-host-sandbox-smoke.json",
+    "report_cards": 12,
+    "report_desktop_mobile_overflow": false,
+    "report_external_requests": 0,
+    "report_script_errors": 0,
+    "algua_http_status": 200,
+    "retired_stacks": "PDM/Hatch/Nix OS left stopped"
+  },
+  "backup": {
+    "encrypted_archive_bytes": 112856,
+    "off_host_copy": true,
+    "restore": "passed; evidence/shared-host-restore.json",
+    "drive_file_id": "1FvF_4f6GxNp9vXiV4MWRxOq33LoZrCUj",
+    "drive_url": "https://drive.google.com/file/d/1FvF_4f6GxNp9vXiV4MWRxOq33LoZrCUj/view?usp=drivesdk",
+    "drive_size_verified": true,
+    "identity_uploaded": false,
+    "recurring_backup_configured": false,
+    "retired_product_data_included": false
+  },
+  "pending": [
+    "Specific current-ad verification and appropriate business contacts",
+    "First 20 verified prospects, then broader cohort target",
+    "Scoped unattended Hermes Growth runtime and permissible source access",
+    "Domain purchase/mailbox authentication before outreach",
+    "Real media/mail adapters and restricted internal-test authority",
+    "Higgsfield account capabilities, quote and credentials",
+    "Commercial seller/payment readiness before real collections",
+    "Migration before January 2027 expiry"
+  ],
+  "blockers_observed": [
+    "Meta public ad-library fetch throttled",
+    "Computer browser host unavailable; native Brave window unavailable"
+  ],
+  "actual_paid_api_spend_cents": 0,
+  "customer_messages_sent": 0
+}

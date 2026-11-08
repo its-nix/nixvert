@@ -1,0 +1,56 @@
+{
+  "verified_at": "2026-11-07T21:47:56.173425+00:00",
+  "method": "Supervised public Meta Ad Library browser UI using NixKit agent-browser, separate local session; no login or API token used. Native computer connector remains unavailable.",
+  "country": "US",
+  "ad_category": "all",
+  "active_filter": "active",
+  "candidates_reviewed": 12,
+  "active_advertisers_verified": 9,
+  "unverified": 3,
+  "cohorts": {
+    "dtc-ecommerce": {
+      "candidates": 4,
+      "active_advertisers_verified": 4
+    },
+    "local-services": {
+      "candidates": 4,
+      "active_advertisers_verified": 4
+    },
+    "performance-agencies": {
+      "candidates": 4,
+      "active_advertisers_verified": 1
+    }
+  },
+  "contacts_added": 0,
+  "prospects_promoted": 0,
+  "marketing_effects": 0,
+  "generation_jobs": 0,
+  "existing_internal_report_effects": [
+    {
+      "kind": "report",
+      "state": "completed",
+      "count": 1
+    }
+  ],
+  "vps_readback": "passed; nine candidates score 50, three score 25, all pending",
+  "worker_health": {
+    "database": "ready",
+    "schema_version": 2,
+    "mode": "sandbox",
+    "live_effects": "blocked"
+  },
+  "report_qa": {
+    "cards": 12,
+    "specific_ad_evidence_links": 9,
+    "external_resources": 0,
+    "horizontal_overflow": false,
+    "screenshot_inspected": true
+  },
+  "limitations": [
+    "Limited search pass; no-match and unrelated-publisher results do not establish absence of advertising.",
+    "Active ads prove observed activity only; buying intent, performance, creative need and buyer contacts remain unverified.",
+    "This is a supervised browser run; no recurring discovery service or Meta API integration has been installed."
+  ],
+  "private_evidence_directory": "private/discovery/browser-evidence-2026-11-07",
+  "report": "private/discovery/candidate-review.html"
+}

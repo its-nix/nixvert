@@ -1,0 +1,112 @@
+{
+  "mode": "sandbox",
+  "real_video_smoke": false,
+  "order_id": "order_26b396f6650d44b5a6747aa0e13f346d",
+  "outbound_receipt": {
+    "kind": "email",
+    "provider": "sandbox",
+    "simulated": true,
+    "occurred_at": "2026-11-05T10:00:00+00:00",
+    "provider_id": "sim-d6cfb59214172601c354",
+    "payload_hash": "c1d7ad77b6230b02c164ab8a29e674cd61c62fb31690893e0026317001f15408",
+    "operation_key": "email:prospect_d9a3f0673ce1419aaff86102272978c0:0"
+  },
+  "delivery_receipt": {
+    "provider": "sandbox",
+    "provider_id": "sim-057651ca70cfa92aa3ff",
+    "operation_key": "delivery:order_26b396f6650d44b5a6747aa0e13f346d:0:0",
+    "kind": "delivery",
+    "payload_hash": "1595e0f12f6420b68e864025ed824dd42177ff6a91dd42ad31fd41ef5e5edbb7",
+    "simulated": true,
+    "occurred_at": "2026-11-05T10:00:00+00:00"
+  },
+  "budget": {
+    "cap_cents": 25000,
+    "confirmed_cents": 1000,
+    "reserved_cents": 0,
+    "available_cents": 24000
+  },
+  "economics": {
+    "acceptance_notes": "synthetic acceptance; no campaign data",
+    "campaign_results": null,
+    "result_evidence": null,
+    "learning_basis": "acceptance only",
+    "retention_next_action": {
+      "owner": "sandbox-operator",
+      "next_action_at": "2026-11-08T10:00:00+00:00",
+      "action": "review actual feedback and propose fresh hypotheses; no automatic send"
+    },
+    "human_minutes": 15,
+    "payment_fee_cents": 1500,
+    "other_cost_cents": 0,
+    "refunds_cents": 0,
+    "media_cents": 1000,
+    "estimated_labor_cents": 500,
+    "contribution_cents": 46900,
+    "simulated": true
+  },
+  "live_readiness": {
+    "mode": "sandbox",
+    "outbound": "blocked",
+    "payment": "blocked",
+    "media": "blocked",
+    "production": "blocked",
+    "reason": "only sandbox adapters tested; external account approvals and real smoke absent",
+    "evidence_recorded": [
+      {
+        "gate": "legal_seller",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "provider_business_model",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "invoicing",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "customer_terms",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "sender_authenticated",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "postal_address",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      },
+      {
+        "gate": "email_compliance",
+        "simulated": true,
+        "expires_at": "2026-11-06T10:00:00+00:00"
+      }
+    ],
+    "required_gates": {
+      "outbound": [
+        "sender_authenticated",
+        "postal_address",
+        "email_compliance"
+      ],
+      "payment": [
+        "legal_seller",
+        "provider_business_model",
+        "invoicing",
+        "customer_terms"
+      ],
+      "media": [
+        "media_account_rights",
+        "media_pricing_quotas",
+        "media_export_smoke"
+      ]
+    },
+    "nixkit_workflow": "located: its-nix/kit; integration plan recorded; real end-to-end acceptance pending"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "checked_on": "2026-11-06",
+  "scope": "Public unauthenticated pricing/configurator research; no purchase, account creation or domain availability claim",
+  "recommendation": "OVHcloud VPS-2 2027 annual prepaid plus standard .com with domain-included mailbox; Canada location quote, final billing-country eligibility/tax/domain cart pending",
+  "ovh": {
+    "server": {
+      "plan": "VPS-2 2027",
+      "vcpu": 4,
+      "ram_gb": 8,
+      "nvme_gb": 75,
+      "term_months": 12,
+      "prepaid_usd": 102,
+      "monthly_equivalent_usd": 8.5,
+      "location_observed": "Canada East - Beauharnois",
+      "availability_observed": "Available now",
+      "image_choices": "Ubuntu 24.04/22.04/26.04 shown; choose Ubuntu 24.04 LTS for deployment",
+      "included": "Standard daily backup, IPv4, 1 Gbps unlimited traffic",
+      "options_added": []
+    },
+    "domain": {
+      "extension": ".com",
+      "name": null,
+      "standard_first_year_usd": 9.99,
+      "current_standard_annual_renewal_usd": 16.49
+    },
+    "mail": {
+      "provider": "Domain-included Zimbra Starter",
+      "mailboxes": 1,
+      "storage_gb": 15,
+      "incremental_subscription_usd": 0,
+      "protocols": [
+        "SMTP",
+        "IMAP"
+      ],
+      "eligibility": "Confirm domain-included mail in actual regional cart"
+    },
+    "first_year_usd_before_tax": 111.99,
+    "first_year_monthly_equivalent_usd": 9.33,
+    "year_two_at_current_server_and_domain_rates_usd": 118.49,
+    "renewal_caveat": "Future VPS rate is not guaranteed; 12-month commitment auto-renews unless managed. Renewal illustration holds server rate constant.",
+    "vps1_status": "4 GB VPS-1 unavailable in both Worldwide and Ireland configurators tested; do not rely on advertised $4.54 starting price",
+    "sources": [
+      "https://www.ovhcloud.com/en/vps/configurator/?planCode=vps-2027-model2",
+      "https://www.ovhcloud.com/en/domains/tld/com/",
+      "https://www.ovhcloud.com/en/domains/cheap-domain-name/",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/email-and-collaborative-solutions/zimbra/mail-apps"
+    ]
+  },
+  "alternatives": [
+    {
+      "provider": "IONOS VPS S+",
+      "vcpu": 1,
+      "ram_gb": 2,
+      "nvme_gb": 60,
+      "server_first_year_calculation": "3 * $2 + 9 * $6 = $60",
+      "standard_com_first_year_usd": 1,
+      "mailboxes_included": 2,
+      "mailbox_gb_each": 2,
+      "combined_first_year_usd": 61,
+      "current_next_year_calculation": "12 * $6 + $20 domain = $92",
+      "payment_note": "1-year contract; advertised monthly charges, not verified annual prepayment",
+      "fit": "Lower cost for a few light sites; limited app/database capacity",
+      "israel": "Official IONOS international-availability guide lists Israel for ionos.com"
+    },
+    {
+      "provider": "IONOS VPS M+",
+      "vcpu": 2,
+      "ram_gb": 4,
+      "nvme_gb": 120,
+      "server_first_year_calculation": "3 * $5 + 9 * $14 = $141",
+      "standard_com_first_year_usd": 1,
+      "mailboxes_included": 2,
+      "combined_first_year_usd": 142,
+      "current_next_year_calculation": "12 * $14 + $20 domain = $188"
+    },
+    {
+      "provider": "Hostinger",
+      "comparison": "Advertised KVM 2 offer is $210.96 for 24 months, rather than requested one year; free VPS domain excludes .com in eligibility table and hosted mail not established as included. Exact annual cart not verified."
+    },
+    {
+      "provider": "netcup",
+      "comparison": "Regular 4 GB VPS listed at EUR8.26/month ex VAT on 12-month term; Lite 4 GB EUR5.86/month ex VAT on 6-month term. Domain and hosted-mail bundle not established."
+    }
+  ],
+  "alternative_sources": [
+    "https://www.ionos.com/servers/vps",
+    "https://www.ionos.com/domains/domain-name-prices",
+    "https://www.ionos.com/help/my-account/about-my-contract/international-availability-of-ionos-products/",
+    "https://www.hostinger.com/vps-hosting",
+    "https://www.hostinger.com/support/8317599-what-free-domains-are-available-at-hostinger/",
+    "https://www.netcup.com/en/server/vps",
+    "https://www.netcup.com/en/server/vps-lite"
+  ],
+  "exclusions": [
+    "Tax and FX",
+    "Premium/taken domain acquisition",
+    "Paid model and Higgsfield usage",
+    "Extra mailbox users",
+    "Storage above included/free allowances",
+    "Paid server administration"
+  ],
+  "deployment": "Proposed base for umbrella pages and bounded small venture tests; stronger dedicated runtime for paid/sensitive Nixvert operations remains specified. No configuration deployed."
+}

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "agency",
+    "tool": "local ffmpeg",
+    "higgsfield_smoke": false,
+    "customer_qa": false,
+    "authorized_assets": "self-authored typography and shapes only",
+    "sha256": "f7223a5eaa8cefc74a4cbdc0772483a8375d7ff07340c895649c2d1cc172d5e2",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "format": {
+        "duration": "12.000000"
+      }
+    },
+    "spend_cents": 0
+  },
+  {
+    "name": "commerce",
+    "tool": "local ffmpeg",
+    "higgsfield_smoke": false,
+    "customer_qa": false,
+    "authorized_assets": "self-authored typography and shapes only",
+    "sha256": "12675012d4b035c61e05eff1725b124ce39153c154407452950848e7bf542c84",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "format": {
+        "duration": "12.000000"
+      }
+    },
+    "spend_cents": 0
+  },
+  {
+    "name": "local-service",
+    "tool": "local ffmpeg",
+    "higgsfield_smoke": false,
+    "customer_qa": false,
+    "authorized_assets": "self-authored typography and shapes only",
+    "sha256": "cf24068f8a00c44c9ea33d70012030bea5cd7e620f1b212c12e50ca4ecae6eb6",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "format": {
+        "duration": "12.000000"
+      }
+    },
+    "spend_cents": 0
+  }
+]

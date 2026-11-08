@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "database_environment": "unset",
+  "application_api_calls": 0,
+  "valid_smoke": "research-links-smoke.json",
+  "rejected_cases": [
+    {
+      "case": "invalid advertiser/website/country input",
+      "exit_code": 2
+    },
+    {
+      "case": "invalid advertiser/website/country input",
+      "exit_code": 2
+    },
+    {
+      "case": "invalid advertiser/website/country input",
+      "exit_code": 2
+    },
+    {
+      "case": "invalid advertiser/website/country input",
+      "exit_code": 2
+    }
+  ],
+  "budget_arithmetic_cents": 3960
+}

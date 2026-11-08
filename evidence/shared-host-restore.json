@@ -1,0 +1,30 @@
+{
+  "encrypted_archive_file": "nixvert-validation-20261107T173337Z.tar.age",
+  "encrypted_bytes": 112856,
+  "restore_database": "nixvert_restore_check_20261107_181515",
+  "counts_and_candidate_hash_match": true,
+  "event_prefix_at_snapshot_matches": true,
+  "snapshot_max_event_id": 30,
+  "counts": {
+    "nixvert": {
+      "candidates": 12,
+      "candidate_hash": "eb3be6f4ed3e44ffa77c2dce75b14f89",
+      "events_at_snapshot": 30,
+      "event_prefix_hash": "f2bd8bbff59ef08c20206ac4884240fb",
+      "prospects": 0,
+      "marketing_effects": 0
+    },
+    "nixvert_restore_check_20261107_181515": {
+      "candidates": 12,
+      "candidate_hash": "eb3be6f4ed3e44ffa77c2dce75b14f89",
+      "events_at_snapshot": 30,
+      "event_prefix_hash": "f2bd8bbff59ef08c20206ac4884240fb",
+      "prospects": 0,
+      "marketing_effects": 0
+    }
+  },
+  "manifest_hashes_verified": true,
+  "manifest_files": 4,
+  "application_role_readback": true,
+  "transport_note": "Initial Docker-over-SSH restore attempt failed in transport. Direct SSH restore into a new empty DB succeeded. Ongoing report events are compared only through the snapshot event ID, not against later events."
+}

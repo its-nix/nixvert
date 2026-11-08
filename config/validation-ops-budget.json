@@ -1,0 +1,195 @@
+{
+  "as_of": "2026-11-06",
+  "status": "2026-11-07: temporarily reuse existing Hostinger until January 2027 expiry; PDM/Hatch/current Nix OS stopped by founder request, data retained; permanent mother VPS migration before expiry",
+  "currency": "USD",
+  "taxes_and_fx_fees_included": false,
+  "assumptions": {
+    "mailbox_seats": 1,
+    "workspace_commitment": "Flexible month-to-month",
+    "vps": "DigitalOcean Basic Regular: 2 vCPU, 4 GiB RAM, 80 GiB SSD",
+    "runtime": "single dedicated VPS; PostgreSQL and worker on that VPS; external video rendering",
+    "vm_backup": "daily percentage-based plan: 30% of Droplet price",
+    "off_host_backup": "proposed Cloudflare R2 Standard, only $0 while within 10 GB-month and included request allowances",
+    "domain": "not selected; excluded until registrar quote is known"
+  },
+  "monthly_fixed_items_cents": {
+    "google_workspace_business_starter_flexible": 840,
+    "digitalocean_basic_4gib_2vcpu": 2400,
+    "daily_vm_backups": 720
+  },
+  "monthly_fixed_subtotal_cents": 3960,
+  "recommended_fixed_planning_envelope_cents": 4500,
+  "variable_costs_not_estimated_yet": [
+    "Higgsfield API/subscription or prepaid generation credits: account/model/pricing pending",
+    "Hermes model API usage: model, token consumption and provider hard caps pending",
+    "storage/request usage above R2 free allowances",
+    "domain registration/renewal, VAT, payment/FX fees and later customer fulfillment costs"
+  ],
+  "existing_first_week_media_api_hard_ceiling_cents": 25000,
+  "ceiling_is_not_a_forecast_or_recurring_subscription": true,
+  "commercial_collection": "remains blocked pending appropriate seller, invoicing/receipts, terms and provider readiness",
+  "validation_execution": "engineering, research and authorized controlled internal creative tests can progress; registration timing requires professional confirmation before commercial activity",
+  "cheaper_vps_option": "Check Hetzner cost-optimized availability/current console quote before relying on its entry pricing; public page marked plans unavailable during this check.",
+  "sources": {
+    "workspace": "https://knowledge.workspace.google.com/admin/getting-started/editions/business-editions",
+    "vps": "https://www.digitalocean.com/pricing/droplets",
+    "backups": "https://docs.digitalocean.com/products/backups/details/pricing/",
+    "off_host_storage": "https://developers.cloudflare.com/r2/pricing/",
+    "hetzner_availability": "https://www.hetzner.com/cloud/cost-optimized/",
+    "seller_registration": "https://www.gov.il/en/service/request-open-exempt-dealer-via-internet",
+    "meta_ad_library_api": "https://pt-br.facebook.com/ads/library/api",
+    "hostinger_vps": "https://www.hostinger.com/vps-hosting",
+    "hostinger_free_domain": "https://www.hostinger.com/support/8317599-what-free-domains-are-available-at-hostinger/",
+    "zoho_pricing": "https://www.zoho.com/mail/zohomail-pricing.html",
+    "zoho_aliases": "https://www.zoho.com/mail/help/adminconsole/user-settings.html",
+    "zoho_free_plan_limits": "https://www.zoho.com/mail/help/adminconsole/subscription.html",
+    "ovh_vps": "https://www.ovhcloud.com/en/vps/",
+    "dns_subdomains": "https://developers.cloudflare.com/dns/manage-dns-records/how-to/create-subdomain/",
+    "ovh_domain_mail": "https://www.ovhcloud.com/en/domains/cheap-domain-name/",
+    "ovh_mail_protocols": "https://docs.ovhcloud.com/en/guides/web-cloud/email-and-collaborative-solutions/zimbra/mail-apps"
+  },
+  "lean_umbrella_option": {
+    "status": "proposed for founder review; no domain/server/mailbox purchased",
+    "server": {
+      "provider": "Hostinger KVM 2",
+      "vcpu": 2,
+      "ram_gb": 8,
+      "disk_gb": 100,
+      "intro_monthly_equivalent_usd": 8.79,
+      "prepaid_term_months": 24,
+      "upfront_usd": 210.96,
+      "advertised_renewal_monthly_equivalent_usd": 14.99,
+      "included_host_backup": "weekly; separate encrypted application backups still required"
+    },
+    "email": {
+      "provider": "Zoho Mail Lite 5GB",
+      "mailboxes": 1,
+      "monthly_equivalent_usd": 1,
+      "prepaid_term_months": 12,
+      "upfront_usd": 12,
+      "aliases": "multiple venture addresses can share one mailbox; aliases are not access-control boundaries"
+    },
+    "intro_server_plus_mail_monthly_equivalent_usd": 9.79,
+    "initial_cash_for_24_month_server_and_first_year_mail_usd": 222.96,
+    "excluded": "domain purchase/renewal when not covered by eligible first-year offer, tax/FX, extra storage, additional mailboxes and paid AI/API usage",
+    "domain_bundle": "eligible Hostinger VPS terms include one year for selected TLDs: .io, .tech, .cloud, .digital, .network, .systems; .com not listed in VPS eligibility table",
+    "domain_strategy": "one available Nix-branded root with venture subdomains and hosted-mail MX; name/availability/renewal price not yet selected",
+    "runtime_strategy": "Superseded by nix_foundation: small persistent base VPS for umbrella sites/light services; independent venture VPSs as needed. Nixvert retains the dedicated runtime in its specification.",
+    "alternatives": [
+      {
+        "provider": "OVHcloud VPS-1",
+        "advertised_from_usd_month": 4.54,
+        "vcpu": 2,
+        "ram_gb": 4,
+        "disk_gb": 40,
+        "quote_status": "Unavailable in tested Worldwide and Ireland configurators on 2026-11-06; starting price is not buyable in those checks"
+      },
+      {
+        "provider": "OVHcloud VPS-2",
+        "advertised_from_usd_month": 8.5,
+        "vcpu": 4,
+        "ram_gb": 8,
+        "disk_gb": 75,
+        "quote_status": "Public Worldwide configurator showed $102 ex tax prepaid for 12 months in Canada East Beauharnois; billing-country final cart still pending"
+      }
+    ],
+    "free_mail": "Zoho free custom-domain mail is region/DC dependent and lacks IMAP/POP/ActiveSync; verify programmatic sending/reply access before choosing it for the worker. Free inbound forwarding is another manual-validation option, not a full mailbox/sending service.",
+    "automatic_outreach_permission": "not implied by any mail purchase or domain alias",
+    "domain_included_mail_alternative": {
+      "provider": "OVHcloud domain with included Zimbra Starter mailbox",
+      "mailbox_gb": 15,
+      "protocols": [
+        "IMAP",
+        "POP",
+        "SMTP"
+      ],
+      "incremental_mail_subscription_usd": 0,
+      "quote_status": "Published domain inclusion; confirm chosen domain, regional eligibility, renewal price and actual cart. Domain registration is paid and not included in the VPS starting price.",
+      "planning_recommendation": "Compare VPS-2 plus chosen domain/included mailbox against Hostinger plus Zoho before committing to a 24-month promotional term; VPS-1 is the smaller single-venture option."
+    }
+  },
+  "nix_foundation": {
+    "status": "User clarified target; architecture documented, generic provisioning not implemented",
+    "identity": "One available Nix umbrella domain, shared DNS and hosted email independent of VPS provider",
+    "base_server": "Small persistent VPS for umbrella website, venture directory, landing-page experiments and basic services; compare 2 vCPU / 4 GB quotes first, size from usage",
+    "venture_servers": "Optional separate VPS per venture when needed; Nixvert business runtime remains separate from the base and privileged company OS",
+    "address_examples": {
+      "root": "nix.example -> base VPS",
+      "light_experiment": "idea.nix.example -> base VPS",
+      "nixvert": "vert.nix.example -> Nixvert VPS",
+      "email": "hello@nix.example -> hosted mailbox"
+    },
+    "path_vs_subdomain": "nix.example/vert is a path; use a portfolio page/redirect to vert.nix.example, or configure a reverse proxy for path hosting. DNS can route the subdomain directly to an independent VPS.",
+    "shared_costs": [
+      "one domain registration/renewal",
+      "one base VPS",
+      "initial mailbox or included domain mailbox",
+      "backup storage when applicable"
+    ],
+    "incremental_costs": "Light experiments can reuse spare base capacity without another hosting subscription; additional venture VPSs/mailboxes/API usage/storage remain incremental costs",
+    "repeatable_launch": "Proposed templates for venture hostname/site/deploy/secrets/health/backups/retirement; not implemented by current Nixvert CLI",
+    "price_scope": "Provider quotes above are individual candidate servers; they are not an all-in quote for both base VPS and Nixvert VPS"
+  },
+  "annual_foundation_recommendation": {
+    "server": {
+      "plan": "VPS-2 2027",
+      "vcpu": 4,
+      "ram_gb": 8,
+      "nvme_gb": 75,
+      "term_months": 12,
+      "prepaid_usd": 102,
+      "monthly_equivalent_usd": 8.5,
+      "location_observed": "Canada East - Beauharnois",
+      "availability_observed": "Available now",
+      "image_choices": "Ubuntu 24.04/22.04/26.04 shown; choose Ubuntu 24.04 LTS for deployment",
+      "included": "Standard daily backup, IPv4, 1 Gbps unlimited traffic",
+      "options_added": []
+    },
+    "domain": {
+      "extension": ".com",
+      "name": null,
+      "standard_first_year_usd": 9.99,
+      "current_standard_annual_renewal_usd": 16.49
+    },
+    "mail": {
+      "provider": "Domain-included Zimbra Starter",
+      "mailboxes": 1,
+      "storage_gb": 15,
+      "incremental_subscription_usd": 0,
+      "protocols": [
+        "SMTP",
+        "IMAP"
+      ],
+      "eligibility": "Confirm domain-included mail in actual regional cart"
+    },
+    "first_year_usd_before_tax": 111.99,
+    "first_year_monthly_equivalent_usd": 9.33,
+    "year_two_at_current_server_and_domain_rates_usd": 118.49,
+    "renewal_caveat": "Future VPS rate is not guaranteed; 12-month commitment auto-renews unless managed. Renewal illustration holds server rate constant.",
+    "vps1_status": "4 GB VPS-1 unavailable in both Worldwide and Ireland configurators tested; do not rely on advertised $4.54 starting price",
+    "sources": [
+      "https://www.ovhcloud.com/en/vps/configurator/?planCode=vps-2027-model2",
+      "https://www.ovhcloud.com/en/domains/tld/com/",
+      "https://www.ovhcloud.com/en/domains/cheap-domain-name/",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/email-and-collaborative-solutions/zimbra/mail-apps"
+    ],
+    "scope": "Public unauthenticated pricing/configurator research; no purchase, account creation or domain availability claim",
+    "comparison_evidence": "evidence/provider-comparison.json",
+    "status": "Fallback only; superseded for immediate purchase by existing Hostinger reuse decision on 2026-11-07"
+  },
+  "existing_host_reuse": {
+    "additional_vps_subscription_usd_initial": 0,
+    "existing_subscription_and_renewal": "Unknown; already incurred, not free infrastructure",
+    "capacity_evidence": "evidence/hostinger-capacity-inspection.json",
+    "scope": "Umbrella site/light services/bounded tests; no deployment performed",
+    "domain_and_mail": "Still select/verify existing account entitlements; not implied free by VPS ownership",
+    "drive": "Existing Drive can hold documentation/assets/encrypted backups; server-scoped auth and backup/restore setup pending",
+    "expiry_month": "2027-01",
+    "exact_expiry_day": "not recorded",
+    "migration_target": "Prepare in December 2026; migrate before actual January expiry",
+    "post_retirement_available_ram_gib": 7.0,
+    "workload_retirement_evidence": "evidence/hostinger-workload-retirement.json",
+    "current_scope": "Temporary mother VPS and bounded tests; Algua preserved; no Nixvert deployment yet",
+    "future_company_os": "Hermes-first requested; not implemented by stopping old stack"
+  }
+}

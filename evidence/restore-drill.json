@@ -1,0 +1,20 @@
+{
+  "mode": "sandbox",
+  "encrypted_backup": true,
+  "manifest_verified": true,
+  "database_events_restored": 156,
+  "media_hashes_match": true,
+  "media_files": 7,
+  "suppression_and_budget_match": true,
+  "worker_restart_health": {
+    "database": "ready",
+    "schema_version": 1,
+    "mode": "sandbox",
+    "live_effects": "blocked"
+  },
+  "post_restore_full_seam": "order_29256a92d4154d98ad656249494583a0",
+  "nonempty_target_restore_refused": true,
+  "restored_database": "restore_47c626768cfc",
+  "real_provider_spend_cents": 0,
+  "backup_keys": "private local state, excluded from Git"
+}
