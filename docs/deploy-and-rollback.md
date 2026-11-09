@@ -1,6 +1,6 @@
 # Deployment and rollback
 
-Status, 7 November 2026: a private validation worker/PostgreSQL stack is deployed at `/opt/nixvert-validation` on the existing Hostinger VPS. It is sandbox-only, has no public ports and no external network route. No customer outreach, collection, real rendering or Hermes runtime is enabled. The production checklist below remains pending; no production launch is claimed.
+Status, 9 November 2026: a private validation worker/PostgreSQL stack is deployed at `/opt/nixvert-validation` on the existing Hostinger VPS. It is sandbox-only, has no public ports and no external network route. No customer outreach, collection, real rendering or Hermes runtime is enabled. The production checklist below remains pending; no production launch is claimed.
 
 ## Local validation
 
@@ -63,3 +63,5 @@ Operators can rerun the workflow for `main` after reconciling a failure. Repeati
 The receiver records both the artifact's config-byte digest and Docker's loaded image ID. Legacy Docker-to-containerd imports can reserialize non-runtime metadata and change that ID. Acceptance therefore compares the loaded image's execution configuration, exact filesystem layer diff IDs, platform and pinned schema against the checked artifact, while retaining the compressed artifact digest and single-tag canonicalization. An ID rewrite alone cannot admit different layers or runtime configuration.
 
 GitHub rejected required branch protection for this private repository under the current plan. The workflow's successful test dependency and validation environment's main-only policy are active; server-side required-check enforcement is not available without an external plan change. No public-repository or billing workaround was applied.
+
+Schema 3 and the matching strict receiver health/schema hash were installed by a scoped operator migration on 9 November after two restored-snapshot rehearsals. Release `70020e60843dc908b1c6fc33adae294722eba0b3` then deployed through CI/CD with 81 tests passing. The prior image was verified compatible with the additive table. See `evidence/internal-test-authority.json` for the release receipt, preserved ledger and final restored snapshot; the schema-3 migration is not a precedent for automatic future migrations.

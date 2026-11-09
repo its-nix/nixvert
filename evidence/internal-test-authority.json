@@ -7,7 +7,8 @@
     "ruff": "passed",
     "independent_review": "no remaining blocking findings",
     "ci": "passed",
-    "ci_url": "https://github.com/its-nix/nixvert/actions/runs/42664833692"
+    "ci_url": "https://github.com/its-nix/nixvert/actions/runs/42666324466",
+    "receiver_test_count": 14
   },
   "migration_rehearsal": {
     "status": "passed",
@@ -62,11 +63,11 @@
     },
     "live_mutations": false
   },
-  "deployed": false,
+  "deployed": true,
   "real_provider_calls": 0,
   "actual_spend_cents": 0,
   "live_customer_revenue_cents": 0,
-  "next_rollout_step": "Final branch CI then main-only worker deployment; schema3 migration and receiver pin already installed.",
+  "next_rollout_step": "Account-backed Higgsfield/mail adapters remain pending dedicated access, authorized advertiser originals, supported quote and exact founder approvals. Existing worker remains sandbox-only.",
   "fresh_migration_rehearsal": {
     "status": "passed",
     "snapshot_schema_before": 2,
@@ -139,5 +140,95 @@
     },
     "previous_image_still_running": true
   },
-  "offhost_backup_url": "https://drive.google.com/file/d/1UuFBJq3_sRzgMKv_i5ZOEa5DfZRVMAzR/view"
+  "offhost_backup_url": "https://drive.google.com/file/d/1v7DFNGh9LOC1IijoLLNqn2N50hLRu0cU/view",
+  "acceptance_at": "2026-11-09",
+  "acceptance_release_commit": "70020e60843dc908b1c6fc33adae294722eba0b3",
+  "release_receipt": {
+    "status": "deployed",
+    "commit": "70020e60843dc908b1c6fc33adae294722eba0b3",
+    "image": "nixvert-worker:ci-70020e60843dc908b1c6fc33adae294722eba0b3",
+    "image_id": "sha256:3f88014d6275c4a7a6dda4aa32d6a4e1aedb20eded4a9d481c2708e3cd8dd25a",
+    "artifact_config_id": "sha256:52e2acda4295473f6141c735acb3dd734b5e3a19dbf9a943d46db992ba1561d7",
+    "previous_image": "nixvert-worker:ci-e6b39519b8b09630963b0d67cd719e5570b3d74f",
+    "backup": "/var/lib/nixvert-releases/20261109T173837Z-70020e60843d.dump.age",
+    "health": {
+      "database": "ready",
+      "schema_version": 3,
+      "mode": "sandbox",
+      "live_effects": "blocked"
+    },
+    "ledger": {
+      "discovery_hash": "90d2463546d17f4b678d359439c59882",
+      "candidates": 33,
+      "prospects": 20,
+      "orders": 0,
+      "marketing_effects": 0
+    }
+  },
+  "final_database_restore": {
+    "status": "passed",
+    "snapshot_schema_before": 3,
+    "schema_after": 3,
+    "repeat_migration": "passed",
+    "existing_rows_and_hashes_before_after_migration": {
+      "discovery_candidates": {
+        "n": 33,
+        "hash": "a73ecc0d1b0f7fd8ab17ae4236cb668b"
+      },
+      "prospects": {
+        "n": 20,
+        "hash": "29a844bbd93062a11912960c186b0964"
+      },
+      "opportunities": {
+        "n": 20,
+        "hash": "bb4201093fa57f7432a49f202fa106cf"
+      },
+      "payments": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "orders": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "jobs": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "outbox": {
+        "n": 3,
+        "hash": "bdf0ce892617c0cc95e110812c2d4250"
+      },
+      "events": {
+        "n": 399,
+        "hash": "08b2aecac9d68369c48385704eb0094d"
+      }
+    },
+    "old_schema2_worker_on_schema3": {
+      "database": "ready",
+      "schema_version": 3,
+      "mode": "sandbox",
+      "live_effects": "blocked"
+    },
+    "old_budget": {
+      "cap_cents": 25000,
+      "confirmed_cents": 0,
+      "reserved_cents": 0,
+      "simulated_confirmed_cents": 0,
+      "simulated_reserved_cents": 0,
+      "real_confirmed_cents": 0,
+      "real_reserved_cents": 0,
+      "available_cents": 25000
+    },
+    "live_mutations": false
+  },
+  "discovery_counts": {
+    "candidates": 33,
+    "active_observations": 30,
+    "promoted_discovered": 20,
+    "qualified": 0,
+    "orders": 0,
+    "marketing_effects": 0
+  },
+  "review_document": "https://docs.google.com/document/d/1akD3O4hb2r4GAFYwFa9ovwlLGPndIPCCIw8zsYIX0Sw"
 }
