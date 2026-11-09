@@ -1,6 +1,6 @@
 # Restricted internal-test authority
 
-This slice implements grant, reservation, submission-claim and cost reconciliation boundaries. It does not implement a Higgsfield adapter, send mail, collect customer payments or license public ad assets. The validation deployment remains sandbox-only until an independently checked schema migration and release.
+This slice implements grant, reservation, submission-claim and cost reconciliation boundaries. It does not implement a Higgsfield adapter, send mail, collect customer payments or license public ad assets. The validation deployment remains sandbox-only, including after this schema migration and release.
 
 Each founder-approved `internal_test` payload binds one advertiser, licensed asset URIs/hashes and rights evidence, exact recipient allowlist, provider, model, exact provider request, quote reference, USD maximum cost, owner and expiry. Requesting approval confers no authority; the existing separate founder token must approve its exact digest. Defaults are canonicalized before approval. A grant cannot outlive its approval and creates no commercial order, payment, offer or outbound message.
 

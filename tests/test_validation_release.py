@@ -179,3 +179,26 @@ def test_cross_engine_image_identity_checks_runtime_config_and_layers(tmp_path):
     loaded["Config"] = dict(original["config"], User="root")
     with pytest.raises(ValueError, match="identity"):
         module.verify_loaded_image(expected, loaded, "c" * 64)
+
+
+def test_receiver_requires_exact_schema3_sandbox_health(monkeypatch):
+    module = receiver()
+    healthy = {
+        "database": "ready",
+        "schema_version": 3,
+        "mode": "sandbox",
+        "live_effects": "blocked",
+    }
+    monkeypatch.setattr(module, "run", lambda *args, **kwargs: json.dumps(healthy))
+    assert module.health() == healthy
+    for change in (
+        {"schema_version": 2},
+        {"schema_version": 4},
+        {"mode": "live"},
+        {"live_effects": "enabled"},
+    ):
+        monkeypatch.setattr(
+            module, "run", lambda *args, **kwargs: json.dumps({**healthy, **change})
+        )
+        with pytest.raises(RuntimeError, match="health/schema"):
+            module.health()

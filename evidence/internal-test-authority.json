@@ -1,0 +1,70 @@
+{
+  "feature": "restricted internal-test authority",
+  "implementation_commit": "548b0a6",
+  "pull_request": "https://github.com/its-nix/nixvert/pull/3",
+  "verification": {
+    "local_postgresql_tests": 80,
+    "ruff": "passed",
+    "independent_review": "no remaining blocking findings",
+    "ci": "passed",
+    "ci_url": "https://github.com/its-nix/nixvert/actions/runs/42664833692"
+  },
+  "migration_rehearsal": {
+    "status": "passed",
+    "snapshot_schema_before": 2,
+    "schema_after": 3,
+    "repeat_migration": "passed",
+    "existing_rows_and_hashes_before_after_migration": {
+      "discovery_candidates": {
+        "n": 12,
+        "hash": "f95a83f60bc32575eefeecdec3047480"
+      },
+      "prospects": {
+        "n": 1,
+        "hash": "1ae86c1624a3451874368e376b694734"
+      },
+      "opportunities": {
+        "n": 1,
+        "hash": "1d1a226b6081e1cdb27d595e9fcd8e7b"
+      },
+      "payments": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "orders": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "jobs": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "outbox": {
+        "n": 2,
+        "hash": "fa86104b76b37b8f42a3dea67d2b7799"
+      },
+      "events": {
+        "n": 171,
+        "hash": "3147951686ca817983bb85ace512f6e9"
+      }
+    },
+    "old_schema2_worker_on_schema3": {
+      "database": "ready",
+      "schema_version": 3,
+      "mode": "sandbox",
+      "live_effects": "blocked"
+    },
+    "old_budget": {
+      "cap_cents": 25000,
+      "confirmed_cents": 0,
+      "reserved_cents": 0,
+      "available_cents": 25000
+    },
+    "live_mutations": false
+  },
+  "deployed": false,
+  "real_provider_calls": 0,
+  "actual_spend_cents": 0,
+  "live_customer_revenue_cents": 0,
+  "next_rollout_step": "Fresh encrypted backup, scoped operator schema migration and receiver schema health/hash update before merging; preserve schema pin."
+}
