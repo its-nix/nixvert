@@ -297,6 +297,10 @@ def test_atomic_budget_cap_concurrency_release_and_confirm(worker, token):
         "confirmed_cents": 0,
         "reserved_cents": 15000,
         "available_cents": 10000,
+        "real_confirmed_cents": 0,
+        "real_reserved_cents": 0,
+        "simulated_confirmed_cents": 0,
+        "simulated_reserved_cents": 15000,
     }
     job = next(j for j in jobs if j)
     worker.release_generation(job, token=token)

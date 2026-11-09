@@ -84,3 +84,14 @@ CREATE TABLE IF NOT EXISTS discovery_candidates (
  updated_at timestamptz NOT NULL
 );
 INSERT INTO schema_version(version) VALUES(2) ON CONFLICT DO NOTHING;
+
+-- Independent of orders/payments: a grant authorizes just one exact internal test.
+CREATE TABLE IF NOT EXISTS internal_tests (
+ id text PRIMARY KEY, approval_id text NOT NULL UNIQUE REFERENCES approvals(id),
+ payload jsonb NOT NULL, state text NOT NULL CHECK(state IN ('authorized','budget_reserved','submitted','uncertain','succeeded','failed','cancelled')),
+ reserved_cents integer NOT NULL DEFAULT 0 CHECK(reserved_cents>=0),
+ actual_cents integer NOT NULL DEFAULT 0 CHECK(actual_cents>=0),
+ receipt jsonb
+);
+INSERT INTO schema_version(version) VALUES(3) ON CONFLICT DO NOTHING;
+CREATE UNIQUE INDEX IF NOT EXISTS internal_test_provider_job ON internal_tests ((payload->>'provider'),(receipt->>'provider_job_id')) WHERE receipt IS NOT NULL;
