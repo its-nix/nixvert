@@ -204,13 +204,14 @@
         "hash": "08b2aecac9d68369c48385704eb0094d"
       }
     },
-    "old_schema2_worker_on_schema3": {
+    "live_mutations": false,
+    "restored_release_worker_health": {
       "database": "ready",
       "schema_version": 3,
       "mode": "sandbox",
       "live_effects": "blocked"
     },
-    "old_budget": {
+    "restored_release_budget": {
       "cap_cents": 25000,
       "confirmed_cents": 0,
       "reserved_cents": 0,
@@ -220,7 +221,7 @@
       "real_reserved_cents": 0,
       "available_cents": 25000
     },
-    "live_mutations": false
+    "worker_source_commit": "70020e60843dc908b1c6fc33adae294722eba0b3"
   },
   "discovery_counts": {
     "candidates": 33,
