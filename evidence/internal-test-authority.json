@@ -1,0 +1,143 @@
+{
+  "feature": "restricted internal-test authority",
+  "implementation_commit": "548b0a6",
+  "pull_request": "https://github.com/its-nix/nixvert/pull/3",
+  "verification": {
+    "local_postgresql_tests": 81,
+    "ruff": "passed",
+    "independent_review": "no remaining blocking findings",
+    "ci": "passed",
+    "ci_url": "https://github.com/its-nix/nixvert/actions/runs/42664833692"
+  },
+  "migration_rehearsal": {
+    "status": "passed",
+    "snapshot_schema_before": 2,
+    "schema_after": 3,
+    "repeat_migration": "passed",
+    "existing_rows_and_hashes_before_after_migration": {
+      "discovery_candidates": {
+        "n": 12,
+        "hash": "f95a83f60bc32575eefeecdec3047480"
+      },
+      "prospects": {
+        "n": 1,
+        "hash": "1ae86c1624a3451874368e376b694734"
+      },
+      "opportunities": {
+        "n": 1,
+        "hash": "1d1a226b6081e1cdb27d595e9fcd8e7b"
+      },
+      "payments": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "orders": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "jobs": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "outbox": {
+        "n": 2,
+        "hash": "fa86104b76b37b8f42a3dea67d2b7799"
+      },
+      "events": {
+        "n": 171,
+        "hash": "3147951686ca817983bb85ace512f6e9"
+      }
+    },
+    "old_schema2_worker_on_schema3": {
+      "database": "ready",
+      "schema_version": 3,
+      "mode": "sandbox",
+      "live_effects": "blocked"
+    },
+    "old_budget": {
+      "cap_cents": 25000,
+      "confirmed_cents": 0,
+      "reserved_cents": 0,
+      "available_cents": 25000
+    },
+    "live_mutations": false
+  },
+  "deployed": false,
+  "real_provider_calls": 0,
+  "actual_spend_cents": 0,
+  "live_customer_revenue_cents": 0,
+  "next_rollout_step": "Final branch CI then main-only worker deployment; schema3 migration and receiver pin already installed.",
+  "fresh_migration_rehearsal": {
+    "status": "passed",
+    "snapshot_schema_before": 2,
+    "schema_after": 3,
+    "repeat_migration": "passed",
+    "existing_rows_and_hashes_before_after_migration": {
+      "discovery_candidates": {
+        "n": 26,
+        "hash": "45d46962709fae23c518b47da373ab21"
+      },
+      "prospects": {
+        "n": 13,
+        "hash": "ed05daf6a3965c80a014e1d884b3b2ab"
+      },
+      "opportunities": {
+        "n": 13,
+        "hash": "6ef4ab2527c4cd00b44a58b3a2c1a6ec"
+      },
+      "payments": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "orders": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "jobs": {
+        "n": 0,
+        "hash": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "outbox": {
+        "n": 3,
+        "hash": "bdf0ce892617c0cc95e110812c2d4250"
+      },
+      "events": {
+        "n": 347,
+        "hash": "5eaff8741eb8fe66f2b15acfa7072137"
+      }
+    },
+    "old_schema2_worker_on_schema3": {
+      "database": "ready",
+      "schema_version": 3,
+      "mode": "sandbox",
+      "live_effects": "blocked"
+    },
+    "old_budget": {
+      "cap_cents": 25000,
+      "confirmed_cents": 0,
+      "reserved_cents": 0,
+      "available_cents": 25000
+    },
+    "live_mutations": false
+  },
+  "operator_migration": {
+    "status": "schema3_operator_migration_passed",
+    "receiver_sha256": "cb22817ee670974d421ef81a774ea9d4687af3d5c56f86fb3d318a3266283433",
+    "schema_sha256": "29c200b5f18cec4c26635865d5e9e12c623aa14670a4d1a727cb1af82315bc65",
+    "health": {
+      "database": "ready",
+      "schema_version": 3,
+      "mode": "sandbox",
+      "live_effects": "blocked"
+    },
+    "ledger": {
+      "discovery_hash": "777fa2c6724864869761b25b2b3d36a2",
+      "candidates": 26,
+      "prospects": 13,
+      "orders": 0,
+      "marketing_effects": 0
+    },
+    "previous_image_still_running": true
+  },
+  "offhost_backup_url": "https://drive.google.com/file/d/1UuFBJq3_sRzgMKv_i5ZOEa5DfZRVMAzR/view"
+}

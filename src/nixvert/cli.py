@@ -76,12 +76,21 @@ def main():
         "submit-generation",
         "release-generation",
         "refund-review",
+        "release-internal-test",
     ):
         p = sub.add_parser(command)
         p.add_argument("id")
     for command in ("add-prospect", "record-audit", "reserve-generation", "feedback"):
         p = sub.add_parser(command)
         p.add_argument("file")
+        if command == "reserve-generation":
+            p.add_argument("--internal-test-id")
+    p = sub.add_parser("authorize-internal-test")
+    p.add_argument("file")
+    p.add_argument("approval_id")
+    p = sub.add_parser("reconcile-internal-test")
+    p.add_argument("id")
+    p.add_argument("file")
     p = sub.add_parser("transition")
     p.add_argument("id")
     p.add_argument("state")
@@ -223,9 +232,17 @@ def main():
             result = worker.pause(c.split("-")[1], c.startswith("pause-"), token=token)
         elif c in ("dispatch", "reconcile", "send-approved", "submit-generation"):
             result = getattr(worker, c.replace("-", "_"))(args.id)
-        elif c in ("release-generation", "refund-review"):
+        elif c in ("release-generation", "refund-review", "release-internal-test"):
             result = getattr(worker, c.replace("-", "_"))(args.id, token=token)
-        elif c in ("add-prospect", "record-audit", "reserve-generation"):
+        elif c == "authorize-internal-test":
+            result = worker.authorize_internal_test(load(args.file), args.approval_id)
+        elif c == "reconcile-internal-test":
+            result = worker.reconcile_internal_test(args.id, load(args.file), token=token)
+        elif c == "reserve-generation":
+            result = worker.reserve_generation(
+                load(args.file), internal_test_id=args.internal_test_id
+            )
+        elif c in ("add-prospect", "record-audit"):
             result = getattr(worker, c.replace("-", "_"))(load(args.file))
         elif c == "transition":
             result = worker.transition_opportunity(args.id, args.state)

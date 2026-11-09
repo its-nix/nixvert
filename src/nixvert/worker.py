@@ -15,6 +15,8 @@ from .models import (
     CreativePattern,
     CreativeQA,
     GenerationRequest,
+    InternalTestGrant,
+    InternalTestReceipt,
     MarketCandidate,
     Offer,
     OutreachDraft,
@@ -223,6 +225,8 @@ class Worker:
         }
 
     def request_approval(self, effect, payload, expires_at, version=1):
+        if effect == "internal_test":
+            payload = encoded(validated(InternalTestGrant, payload))
         if effect not in (
             "offer",
             "brief",
@@ -231,6 +235,7 @@ class Worker:
             "refund",
             "reuse",
             "generation_revision",
+            "internal_test",
         ):
             raise RuleViolation("unsupported approval effect")
         with self.db.transaction() as conn:
@@ -277,6 +282,29 @@ class Worker:
         ):
             raise RuleViolation("no current approval for exact payload/version/effect")
         return row
+
+    def authorize_internal_test(self, payload, approval_id):
+        grant = validated(InternalTestGrant, payload)
+        data = encoded(grant)
+        if grant.expires_at <= self.clock():
+            raise RuleViolation("internal test grant expired")
+        with self.db.transaction() as conn:
+            self._lock(conn, "effects")
+            approval = self._approved(conn, approval_id, "internal_test", data)
+            if grant.expires_at > approval["expires_at"]:
+                raise RuleViolation("grant expiry exceeds approval expiry")
+            old = conn.execute(
+                "SELECT id FROM internal_tests WHERE approval_id=%s", (approval_id,)
+            ).fetchone()
+            if old:
+                return old["id"]
+            ident = uid("internal_test")
+            conn.execute(
+                "INSERT INTO internal_tests(id,approval_id,payload,state) VALUES(%s,%s,%s,'authorized')",
+                (ident, approval_id, Jsonb(data)),
+            )
+            self._event(conn, ident, "internal_test", ident, "authorized", data)
+            return ident
 
     def add_prospect(self, proposal):
         p = validated(Prospect, proposal)
@@ -731,10 +759,19 @@ class Worker:
             row = c.execute(
                 "SELECT COALESCE(sum(actual_cents),0)::bigint AS confirmed_cents, COALESCE(sum(CASE WHEN state IN ('budget_reserved','submitted','polling','uncertain') THEN reserved_cents ELSE 0 END),0)::bigint AS reserved_cents FROM jobs"
             ).fetchone()
+            internal = c.execute(
+                "SELECT COALESCE(sum(actual_cents),0)::bigint confirmed_cents, COALESCE(sum(reserved_cents),0)::bigint reserved_cents FROM internal_tests"
+            ).fetchone()
+            separated = {
+                **{"simulated_" + k: v for k, v in row.items()},
+                **{"real_" + k: v for k, v in internal.items()},
+            }
+            row = {k: row[k] + internal[k] for k in row}
             cap = self._get(c, "settings", "budget_cap_cents", "key")["value"]
             return {
                 "cap_cents": cap,
                 **row,
+                **separated,
                 "available_cents": cap - row["confirmed_cents"] - row["reserved_cents"],
             }
 
@@ -743,7 +780,45 @@ class Worker:
         with self.db.transaction() as c:
             return read(c)
 
-    def reserve_generation(self, proposal):
+    def _internal_test(self, conn, ident, proposal):
+        data = encoded(validated(InternalTestGrant, proposal))
+        row = self._get(conn, "internal_tests", ident, lock=True)
+        if data != row["payload"]:
+            raise RuleViolation("internal test requires exact approved payload")
+        self._approved(conn, row["approval_id"], "internal_test", data)
+        if datetime.fromisoformat(data["expires_at"]) <= self.clock():
+            raise RuleViolation("internal test grant expired")
+        return row
+
+    def _reserve_internal_generation(self, ident, proposal):
+        with self.db.transaction() as conn:
+            self._lock(conn, "effects")
+            self._lock(conn, "budget")
+            self._unpaused(conn, "generation")
+            row = self._internal_test(conn, ident, proposal)
+            if row["state"] == "authorized":
+                cost = row["payload"]["max_cost_cents"]
+                if cost > self.budget(conn)["available_cents"]:
+                    raise RuleViolation("$250 media/API hard cap exceeded")
+                conn.execute(
+                    "UPDATE internal_tests SET state='budget_reserved',reserved_cents=%s WHERE id=%s",
+                    (cost, ident),
+                )
+                self._event(
+                    conn,
+                    uid("reserve"),
+                    "internal_test",
+                    ident,
+                    "budget_reserved",
+                    {"max_cents": cost},
+                )
+            elif row["state"] != "budget_reserved":
+                raise RuleViolation("internal test already consumed or cancelled")
+        return ident
+
+    def reserve_generation(self, proposal, *, internal_test_id=None):
+        if internal_test_id is not None:
+            return self._reserve_internal_generation(internal_test_id, proposal)
         request = validated(GenerationRequest, proposal)
         self._sandbox_only(self.effects)
         with self.db.transaction() as conn:
@@ -818,6 +893,118 @@ class Worker:
             self._event(
                 conn, ident, "job", ident, "budget_reserved", {"max_cents": request.max_cost_cents}
             )
+        return ident
+
+    def claim_internal_generation(self, ident, proposal, *, token):
+        """Consume one submission claim, before an account-backed adapter calls out.
+
+        This method makes no network call. A crash after claiming requires lookup
+        or operator reconciliation; another claim must never blindly resubmit.
+        """
+        self._founder(token)
+        with self.db.transaction() as conn:
+            self._lock(conn, "effects")
+            self._unpaused(conn, "generation")
+            row = self._internal_test(conn, ident, proposal)
+            data = row["payload"]
+            if (
+                getattr(self.effects, "sandbox", None) is not False
+                or getattr(self.effects, "provider", None) != data["provider"]
+            ):
+                raise RuleViolation("matching real provider required for internal test")
+            if self.mode != "live":
+                raise RuleViolation("explicit live mode required to claim an internal test")
+            self._assert_gates(conn, MEDIA_GATES)
+            for name in MEDIA_GATES:
+                if self._get(conn, "gates", name, "name")["evidence"].get("simulated") is not False:
+                    raise RuleViolation("real account readiness evidence required")
+            if row["state"] != "budget_reserved":
+                raise RuleViolation("test already claimed; provider reconciliation required")
+            operation_key = "internal-generation:" + ident
+            conn.execute("UPDATE internal_tests SET state='submitted' WHERE id=%s", (ident,))
+            self._event(
+                conn,
+                uid("claim"),
+                "internal_test",
+                ident,
+                "submission_claimed",
+                {"operation_key": operation_key},
+            )
+            return {"operation_key": operation_key, **data}
+
+    def release_internal_test(self, ident, *, token):
+        """Release an unused grant, including after expiry; never submitted spend."""
+        self._founder(token)
+        with self.db.transaction() as conn:
+            self._lock(conn, "effects")
+            self._lock(conn, "budget")
+            row = self._get(conn, "internal_tests", ident, lock=True)
+            if row["state"] == "cancelled":
+                return ident
+            if row["state"] not in ("authorized", "budget_reserved"):
+                raise RuleViolation("submitted test requires provider reconciliation")
+            conn.execute(
+                "UPDATE internal_tests SET state='cancelled',reserved_cents=0 WHERE id=%s", (ident,)
+            )
+            self._event(
+                conn, uid("release"), "internal_test", ident, "unsubmitted_reservation_released", {}
+            )
+        return ident
+
+    def reconcile_internal_test(self, ident, proposal, *, token):
+        """Record a real charge even after expiry; never retry an uncertain request."""
+        self._founder(token)
+        receipt = encoded(validated(InternalTestReceipt, proposal))
+        with self.db.transaction() as conn:
+            self._lock(conn, "effects")
+            self._lock(conn, "budget")
+            row = self._get(conn, "internal_tests", ident, lock=True)
+            data = row["payload"]
+            if (
+                receipt["operation_key"] != "internal-generation:" + ident
+                or receipt["provider"] != data["provider"]
+                or receipt["model"] != data["model"]
+                or receipt["request_digest"] != digest(data)
+            ):
+                raise RuleViolation("receipt differs from exact internal request")
+            if row["state"] in ("succeeded", "failed"):
+                if receipt == row["receipt"]:
+                    return ident
+                raise RuleViolation("test already reconciled; cost cannot be overwritten")
+            if row["state"] not in ("submitted", "uncertain"):
+                raise RuleViolation("unsubmitted test has no provider cost to reconcile")
+            if conn.execute(
+                "SELECT 1 FROM internal_tests WHERE id<>%s AND payload->>'provider'=%s AND receipt->>'provider_job_id'=%s",
+                (ident, receipt["provider"], receipt["provider_job_id"]),
+            ).fetchone():
+                raise RuleViolation("provider job already belongs to another test")
+            if row["receipt"] and receipt["provider_job_id"] != row["receipt"]["provider_job_id"]:
+                raise RuleViolation("provider job identity changed")
+            uncertain = receipt["state"] == "uncertain"
+            cost = receipt["actual_cents"] or 0
+            conn.execute(
+                "UPDATE internal_tests SET state=%s,actual_cents=%s,reserved_cents=%s,receipt=%s WHERE id=%s",
+                (
+                    receipt["state"],
+                    cost,
+                    row["reserved_cents"] if uncertain else 0,
+                    Jsonb(receipt),
+                    ident,
+                ),
+            )
+            self._event(
+                conn, uid("reconcile"), "internal_test", ident, "provider_reconciled", receipt
+            )
+            if cost > data["max_cost_cents"] or self.budget(conn)["available_cents"] < 0:
+                conn.execute("UPDATE settings SET value='true' WHERE key='pause_generation'")
+                self._event(
+                    conn,
+                    uid("overrun"),
+                    "internal_test",
+                    ident,
+                    "cost_overrun_paused",
+                    {"actual_cents": cost},
+                )
         return ident
 
     def submit_generation(self, job_id):
@@ -1681,6 +1868,9 @@ class Worker:
             profit = conn.execute(
                 "SELECT COALESCE(sum((data->>'contribution_cents')::bigint),0) cents FROM (SELECT DISTINCT ON (order_id) * FROM feedback ORDER BY order_id,created_at DESC) latest"
             ).fetchone()["cents"]
+            internal_tests = conn.execute(
+                "SELECT state,count(*) n FROM internal_tests GROUP BY state ORDER BY state"
+            ).fetchall()
         data = {
             "at": self.clock().isoformat(),
             "report_timezone": "Asia/Jerusalem",
@@ -1691,6 +1881,7 @@ class Worker:
             "sandbox_revenue_cents": payments["cents"] if self.mode == "sandbox" else 0,
             "collected_live_revenue_cents": 0,
             "budget": self.budget(),
+            "internal_tests": internal_tests,
             "accepted_ads": accepted,
             "estimated_contribution_cents": int(profit),
             "readiness": self.readiness(),

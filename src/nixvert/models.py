@@ -238,6 +238,55 @@ class GenerationRequest(Record):
     prompt: str = Field(min_length=10)
 
 
+class InternalTestGrant(BaseModel):
+    """One exact real-cost request; conveys no commercial or sending authority."""
+
+    model_config = ConfigDict(extra="forbid")
+    purpose: Literal["internal_test"]
+    advertiser: str = Field(min_length=3)
+    assets: list[LicensedAsset] = Field(min_length=1)
+    recipient_allowlist: list[str] = Field(min_length=1)
+    provider: str = Field(min_length=1)
+    model: str = Field(min_length=1)
+    request: dict = Field(min_length=1)
+    quote_reference: str = Field(min_length=1)
+    max_cost_cents: int = Field(strict=True, gt=0, le=25000)
+    currency: Literal["USD"]
+    owner: str = Field(min_length=1)
+    expires_at: AwareDatetime
+
+    @field_validator("recipient_allowlist")
+    @classmethod
+    def exact_recipients(cls, values):
+        for value in values:
+            if value != Prospect.normalize_contact(value):
+                raise ValueError("recipient addresses must be canonical")
+        if len(set(values)) != len(values):
+            raise ValueError("duplicate recipients")
+        return values
+
+
+class InternalTestReceipt(BaseModel):
+    """Account-backed adapter or founder reconciliation, never a sandbox receipt."""
+
+    model_config = ConfigDict(extra="forbid")
+    operation_key: str = Field(min_length=1)
+    provider: str = Field(min_length=1)
+    model: str = Field(min_length=1)
+    request_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    provider_job_id: str = Field(min_length=1)
+    reference: str = Field(min_length=10)
+    simulated: Literal[False]
+    state: Literal["uncertain", "succeeded", "failed"]
+    actual_cents: int | None = Field(strict=True, ge=0)
+
+    @model_validator(mode="after")
+    def known_final_cost(self):
+        if (self.state == "uncertain") != (self.actual_cents is None):
+            raise ValueError("terminal receipt needs exact cost; unknown cost stays uncertain")
+        return self
+
+
 RUBRIC = {
     "hook",
     "relevance",

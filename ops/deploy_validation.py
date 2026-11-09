@@ -123,7 +123,7 @@ def health(container=WORKER):
     result = json.loads(run("docker", "exec", container, "nixvert", "health"))
     if result != {
         "database": "ready",
-        "schema_version": 2,
+        "schema_version": 3,
         "mode": "sandbox",
         "live_effects": "blocked",
     }:
