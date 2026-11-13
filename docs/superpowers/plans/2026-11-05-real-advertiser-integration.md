@@ -67,6 +67,16 @@ The private shared-host validation deployment is distinct from commercial launch
 
 ### Task 3: Dedicated mailbox and controlled reply/opt-out round trip
 
+**13 November progress:** a bounded, unwired Hostinger controlled-mail provider
+implements exact-message comparison, selected-mailbox preflight, a durable
+one-shot claim, Sent-copy reconciliation and thread-bound reply/opt-out intake.
+Independent review corrections are covered; 114 local PostgreSQL tests and Ruff
+pass. See [account findings and remaining boundaries](../../hostinger-controlled-mail.md).
+The caller-supplied hash is not founder approval authority. Worker/CLI activation,
+the live token, exact approved operator entry point, bounce ingestion and actual
+delivery/header verification remain pending. Lior confirmed the controlled inbox;
+computer use cannot currently access a Brave window. Task 3 stays incomplete.
+
 **Files:** Create `src/nixvert/business_email.py`, `tests/test_business_email.py`; modify worker/CLI/config wiring.
 
 **Interfaces:** Implement existing `EmailSender.execute(kind: str, payload: dict, operation_key: str) -> dict` and `lookup(operation_key: str) -> dict | None`. Feed actual replies into `record_reply` and opt-outs/bounces into `suppress_contact`; consume Task 1 recipient restriction and existing exact batch approval.
