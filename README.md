@@ -1,6 +1,6 @@
 # Nixvert
 
-Python/PostgreSQL operational worker for the [approved Nixvert specification](docs/operating-spec-v1.0.md). The 72-hour engineering tracer runs locally with simulated providers and durable receipts. **Production, outbound email, payment collection and paid media are blocked.** See [acceptance status](docs/acceptance-report.md) and [external gates](docs/launch-plan.md).
+Python/PostgreSQL operational worker for the [approved Nixvert specification](docs/operating-spec-v1.0.md). The 72-hour engineering tracer runs locally with simulated providers and durable receipts. **Production, commercial outbound email, payment collection and paid media are blocked.** A separate [manual controlled-mail test](docs/hostinger-controlled-mail.md) requires exact founder approval and independent operator scope. See [acceptance status](docs/acceptance-report.md) and [external gates](docs/launch-plan.md).
 
 ## Run the sandbox
 
@@ -62,6 +62,7 @@ OpenCode was used for scaffolding and a bounded code review; review corrections 
 - [72-hour milestones and external approvals](docs/launch-plan.md)
 - [Operator kit, concepts, draft, ledgers and fulfillment runbook](docs/operator-artifacts.md)
 - [Provider adapter and account validation guide](docs/provider-verification.md)
+- [Hostinger controlled-mail provider: tested code and pending live verification](docs/hostinger-controlled-mail.md)
 - [Deployment, encrypted backup/restore and rollback](docs/deploy-and-rollback.md)
 - [Hermes proposal graph and security boundary](config/hermes/README.md)
 - [Schema and event ledger](src/nixvert/schema.sql)

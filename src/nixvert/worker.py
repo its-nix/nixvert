@@ -10,6 +10,7 @@ from psycopg.types.json import Jsonb
 
 from .models import (
     Audit,
+    ControlledMailTest,
     CreativeBrief,
     CreativeConcept,
     CreativePattern,
@@ -227,6 +228,11 @@ class Worker:
     def request_approval(self, effect, payload, expires_at, version=1):
         if effect == "internal_test":
             payload = encoded(validated(InternalTestGrant, payload))
+        if effect == "controlled_mail_test":
+            try:
+                payload = encoded(validated(ControlledMailTest, payload))
+            except ValueError:
+                raise RuleViolation("invalid controlled-mail test packet") from None
         if effect not in (
             "offer",
             "brief",
@@ -236,6 +242,7 @@ class Worker:
             "reuse",
             "generation_revision",
             "internal_test",
+            "controlled_mail_test",
         ):
             raise RuleViolation("unsupported approval effect")
         with self.db.transaction() as conn:
@@ -422,7 +429,7 @@ class Worker:
                 conn, uid("suppress"), "contact", digest(contact), "suppressed", {"reason": reason}
             )
 
-    def record_reply(self, prospect_id, evidence, *, bounce=False):
+    def record_reply(self, prospect_id, evidence, *, bounce=False, opportunity_id=None):
         if not evidence:
             raise RuleViolation("reply evidence required")
         p = self.db.one("SELECT * FROM prospects WHERE id=%s", (prospect_id,))
@@ -432,10 +439,15 @@ class Worker:
             return self.suppress_contact(p["contact"], "bounce: " + evidence)
         with self.db.transaction() as conn:
             self._lock(conn, "effects")
-            opp = conn.execute(
-                "SELECT * FROM opportunities WHERE prospect_id=%s ORDER BY created_at DESC LIMIT 1 FOR UPDATE",
-                (prospect_id,),
-            ).fetchone()
+            if opportunity_id is None:
+                opp = conn.execute(
+                    "SELECT * FROM opportunities WHERE prospect_id=%s ORDER BY created_at DESC LIMIT 1 FOR UPDATE",
+                    (prospect_id,),
+                ).fetchone()
+            else:
+                opp = self._get(conn, "opportunities", opportunity_id, lock=True)
+                if opp["prospect_id"] != prospect_id:
+                    raise RuleViolation("reply opportunity belongs to another prospect")
             if opp["state"] == "contacted":
                 self._transition(conn, opp, "replied")
             conn.execute(
@@ -446,8 +458,9 @@ class Worker:
                 ),
             )
             conn.execute(
-                "UPDATE outbox SET state='cancelled' WHERE kind='email' AND payload->>'prospect_id'=%s AND state='pending'",
-                (prospect_id,),
+                "UPDATE outbox SET state='cancelled' WHERE kind='email' AND payload->>'prospect_id'=%s AND state='pending' "
+                "AND (%s::text IS NULL OR payload->>'opportunity_id'=%s)",
+                (prospect_id, opportunity_id, opportunity_id),
             )
             self._event(
                 conn,
@@ -1871,6 +1884,10 @@ class Worker:
             internal_tests = conn.execute(
                 "SELECT state,count(*) n FROM internal_tests GROUP BY state ORDER BY state"
             ).fetchall()
+            controlled_mail_tests = conn.execute(
+                "SELECT data->>'state' state,count(*) n FROM records WHERE kind='ControlledMailTest' "
+                "GROUP BY data->>'state' ORDER BY data->>'state'"
+            ).fetchall()
         data = {
             "at": self.clock().isoformat(),
             "report_timezone": "Asia/Jerusalem",
@@ -1882,6 +1899,7 @@ class Worker:
             "collected_live_revenue_cents": 0,
             "budget": self.budget(),
             "internal_tests": internal_tests,
+            "controlled_mail_tests": controlled_mail_tests,
             "accepted_ads": accepted,
             "estimated_contribution_cents": int(profit),
             "readiness": self.readiness(),

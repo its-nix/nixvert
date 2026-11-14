@@ -6,6 +6,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .business_email import MailUncertain
+from .controlled_mail import ControlledMailTests
 from .db import Database
 from .discovery import COHORTS, Discovery, discovery_plan, review_report
 from .models import now
@@ -16,6 +18,25 @@ from .worker import RuleViolation, Worker
 
 def load(path):
     return json.loads(Path(path).read_text())
+
+
+def controlled_mail_runner(worker):
+    names = (
+        "NIXVERT_MAIL_TOKEN_FILE",
+        "NIXVERT_CONTROLLED_MAIL_SENDER",
+        "NIXVERT_CONTROLLED_MAIL_RECIPIENT",
+    )
+    if any(not os.environ.get(name) for name in names):
+        raise RuleViolation(
+            "controlled mailbox token file, sender and recipient must be configured"
+        )
+    return ControlledMailTests(
+        worker,
+        token_file=os.environ[names[0]],
+        controlled_sender=os.environ[names[1]],
+        controlled_recipient=os.environ[names[2]],
+        state_dir=os.environ.get("NIXVERT_MAIL_STATE_DIR", "state/controlled-mail"),
+    )
 
 
 def main():
@@ -67,6 +88,12 @@ def main():
     p.add_argument("name")
     p.add_argument("file")
     p.add_argument("--expires-at", required=True)
+    for command in ("send-controlled-mail", "reconcile-controlled-mail"):
+        p = sub.add_parser(command)
+        p.add_argument("id")
+    p = sub.add_parser("record-controlled-mail-reply")
+    p.add_argument("id")
+    p.add_argument("uid", type=int)
     for command in ("pause-outbound", "pause-generation", "resume-outbound", "resume-generation"):
         sub.add_parser(command)
     for command in (
@@ -228,6 +255,12 @@ def main():
             result = worker.set_gate(
                 args.name, load(args.file), datetime.fromisoformat(args.expires_at), token=token
             )
+        elif c == "send-controlled-mail":
+            result = controlled_mail_runner(worker).send(args.id, token=token)
+        elif c == "reconcile-controlled-mail":
+            result = controlled_mail_runner(worker).reconcile(args.id, token=token)
+        elif c == "record-controlled-mail-reply":
+            result = controlled_mail_runner(worker).record_reply(args.id, args.uid, token=token)
         elif c.startswith(("pause-", "resume-")):
             result = worker.pause(c.split("-")[1], c.startswith("pause-"), token=token)
         elif c in ("dispatch", "reconcile", "send-approved", "submit-generation"):
@@ -321,7 +354,7 @@ def main():
         print(json.dumps(result if result is not None else {"ok": True}, default=str, indent=2))
         if c == "health" and result.get("database") != "ready":
             raise SystemExit(1)
-    except (RuleViolation, ValueError) as exc:
+    except (RuleViolation, ValueError, MailUncertain) as exc:
         print(json.dumps({"error": str(exc)}))
         raise SystemExit(2)
 

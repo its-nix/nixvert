@@ -238,6 +238,25 @@ class GenerationRequest(Record):
     prompt: str = Field(min_length=10)
 
 
+class ControlledMailTest(BaseModel):
+    """One controlled message; does not create a prospect or commercial order."""
+
+    model_config = ConfigDict(extra="forbid")
+    purpose: Literal["controlled_mail_test"]
+    provider: Literal["hostinger-mail"]
+    mailbox_id: str = Field(pattern=r"^AC[A-Za-z0-9]+$")
+    sender: str = Field(min_length=1, max_length=512)
+    recipient: str = Field(min_length=3, max_length=320)
+    operation_key: str = Field(pattern=r"^[\x21-\x7e]{1,255}$")
+    subject: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=20, max_length=50000)
+    owner: str = Field(min_length=1, max_length=255)
+    expires_at: AwareDatetime
+
+    def message(self):
+        return self.model_dump(include={"sender", "recipient", "subject", "body"})
+
+
 class InternalTestGrant(BaseModel):
     """One exact real-cost request; conveys no commercial or sending authority."""
 
