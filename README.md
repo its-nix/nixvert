@@ -1,6 +1,6 @@
 # Nixvert
 
-Python/PostgreSQL operational worker for the [approved Nixvert specification](docs/operating-spec-v1.0.md). The 72-hour engineering tracer runs locally with simulated providers and durable receipts. **Production, outbound email, payment collection and paid media are blocked.** See [acceptance status](docs/acceptance-report.md) and [external gates](docs/launch-plan.md).
+Python/PostgreSQL operational worker for the [approved Nixvert specification](docs/operating-spec-v1.0.md). The 72-hour engineering tracer runs locally with simulated providers and durable receipts. **Production, commercial outbound email, payment collection and paid media are blocked.** A separate [manual controlled-mail test](docs/hostinger-controlled-mail.md) requires exact founder approval and independent operator scope. See [acceptance status](docs/acceptance-report.md) and [external gates](docs/launch-plan.md).
 
 ## Run the sandbox
 

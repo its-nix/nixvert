@@ -1,9 +1,11 @@
 # Hostinger controlled-mail integration
 
-Status, 13 November 2026: the controlled-mail provider and its automated tests exist.
-It is **not wired into the worker or CLI, enabled on the VPS, or live-verified**.
-Existing sandbox guards, approval requirements and commercial sending gates are
-unchanged. No mailbox token or external send was created by this change.
+Status, 14 November 2026: the controlled provider and authenticated manual CLI path
+exist. The actual saved token passed account preflight for exactly one approved
+mailbox, and the live folder listing matches the documented contract. No email
+has been sent. The exact test-message approval and account-backed round trip are
+pending. The VPS and its generic worker remain sandbox-only; this change is in a
+draft PR and is not deployed.
 
 ## Account and API findings
 
@@ -32,7 +34,7 @@ Hostinger infrastructure API. Its documented contract establishes:
 The token form inspected on 12 November allows selected-mailbox scope but displays
 all SMTP/IMAP actions and webhook management. It does not isolate `vert@` from the
 general `lior@itsnix.cloud` mailbox. Lior approved proceeding with that scope and,
-on 13 November, confirmed `lior3226@gmail.com` as the controlled test inbox. The
+on 13 November, confirmed the owner-controlled test inbox. The
 proposed display identity is `Lior at Nixvert`. Do not store credentials in this doc.
 
 ## Exact-message and uncertainty boundaries
@@ -45,10 +47,12 @@ the digest of the approved payload; the body must already contain the unique
 an approved footer after hashing. It snapshots the caller's dictionary before
 preflight so concurrent mutation cannot alter the submitted content.
 
-**The supplied hash is a comparison value, not founder approval evidence.** A
-future operator/worker entry point must authenticate and check exact unexpired
-approval before invoking this library. It must not accept an agent's claim of
-approval. The current worker deliberately rejects this real provider.
+**The supplied hash is a comparison value, not founder approval evidence.**
+`ControlledMailTests` authenticates the founder and checks the exact
+`controlled_mail_test` approval before invoking the provider. Independent operator
+configuration fixes the sender and controlled recipient; a proposal cannot widen
+them. Explicit live mode, unexpired packet/approval, pause and suppression checks
+are required. The generic worker dispatcher still rejects this real provider.
 
 Before HTTP submission, an exclusive 0600 journal file is written and fsynced,
 including its containing 0700 directory. It binds the operation, payload and
@@ -67,12 +71,42 @@ the adapter never executes instructions found in it.
 This is a bounded part of Task 3 in the
 [real advertiser integration plan](superpowers/plans/2026-11-05-real-advertiser-integration.md).
 Task 1's internal-test grant authorizes media only. It does not authorize mail.
-The existing worker accepts simulated effects and simulated receipts only. Keep
-those boundaries until a separately reviewed controlled-email entry point binds
-the actual account, exact message, recipient, CRM target when applicable, expiry
-and founder approval. Do not
-enable commercial sending globally to run this smoke. No schema migration is
-required for this library slice.
+The separate reviewed controlled-test entry point uses the existing approval,
+record and event tables. Its durable operation claim precedes submission; an
+already-claimed operation cannot send again, even with another approval. Neither
+the controlled send nor its reply intake creates a prospect, opportunity, order,
+payment or marketing outbox item. Daily reports show controlled tests separately.
+No schema migration or broad commercial-send activation is required.
+
+## Manual operator path
+
+Set `NIXVERT_MAIL_TOKEN_FILE` to the private 0600 token file, plus independent
+`NIXVERT_CONTROLLED_MAIL_SENDER`, `NIXVERT_CONTROLLED_MAIL_RECIPIENT`, and a retained
+private `NIXVERT_MAIL_STATE_DIR`. Supply the existing founder authentication via
+the operator's private environment. Use an isolated validation database/schema
+for the first smoke; do not count it as a deployed VPS round trip.
+
+The typed packet contains purpose `controlled_mail_test`, provider `hostinger-mail`,
+mailbox ID, sender, recipient, subject, body, operation key, owner and aware expiry.
+Its body already includes `reference(operation_key)`; the operator path never adds
+or changes approved content. No credential belongs in this packet.
+
+```sh
+nixvert request-approval controlled_mail_test packet.json --expires-at <aware-expiry>
+# Founder reviews the full packet, then approves its returned ID and digest.
+nixvert approve <approval-id> <digest> approved
+# Explicit live mode applies to this manual operator process only.
+nixvert send-controlled-mail <approval-id>
+nixvert reconcile-controlled-mail <record-id>
+nixvert record-controlled-mail-reply <record-id> <inbox-uid>
+```
+
+Reconciliation can record the original outcome after approval expiry or revocation;
+it cannot resubmit. Reply inspection requires the saved outgoing Message-ID and
+the exact controlled thread. Explicit opt-outs suppress globally before the test
+record is updated. Late sender timeouts cannot downgrade a concurrently confirmed
+or replied state. A Sent copy or verified incoming reply does not attest the
+recipient-side authentication headers; those remain a separate check.
 
 ## Verification and remaining acceptance
 
@@ -83,10 +117,11 @@ credential redaction; reply cancellation and suppression in real disposable
 PostgreSQL; and rejection by the existing worker sandbox guard. API responses in
 these tests are fixtures, not live delivery evidence.
 
-Reviewed local verification: **114 PostgreSQL tests pass**, including 33 new
-controlled-mail cases; Ruff and `git diff --check` pass. The independent reviewer
-found no remaining important issues after the corrections below. This verifies
-the code slice, not an account-backed round trip.
+The initial provider slice passed 114 PostgreSQL tests, including 33 mail-provider
+cases. The manual operator adds approval, independent scope, expiry, suppression,
+replay, recovery, separate reporting and exact outgoing-identity regressions.
+Independent review cleared both slices after corrections. Final test output and
+CI are recorded on the draft PR. Fixtures do not prove account-backed delivery.
 
 The independent review found mutable-input, late-reply opportunity-binding,
 Unicode-journal and opt-out write-order gaps. Regression cases now cover all four.
@@ -94,13 +129,7 @@ The worker's `record_reply` accepts an optional exact opportunity ID; legacy cal
 retain their behavior. Recognized opt-outs commit global suppression before reply
 recording, so a later failure cannot reopen marketing eligibility.
 
-Pending: access to the Hostinger browser window, creation/private storage of the
-approved token, read-only account preflight, exact controlled-message approval
-through a reviewed worker entry point, actual send/receive/header/reply/opt-out
-verification, and bounce handling. The initial provider/worker receipt distinction
-must be preserved: `sent_copy_confirmed` is not `delivery_verified`.
-
-Current computer-use failure is `cgWindowNotFound` for Brave; the browser access
-host also reports unavailable. No browser credential store or cookie export is
-an alternative. Open/unlock an accessible Brave window on the existing Hostinger
-session to resume the authorized UI step.
+Pending: exact message approval and actual send/receive/header/reply/opt-out
+verification, plus verified bounce ingestion. The provider/worker receipt
+distinction is preserved: `sent_copy_confirmed` is not `delivery_verified`.
+User-assisted private token saving resolved the prior browser-capture blocker.

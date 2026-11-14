@@ -10,6 +10,7 @@ from psycopg.types.json import Jsonb
 
 from .models import (
     Audit,
+    ControlledMailTest,
     CreativeBrief,
     CreativeConcept,
     CreativePattern,
@@ -227,6 +228,11 @@ class Worker:
     def request_approval(self, effect, payload, expires_at, version=1):
         if effect == "internal_test":
             payload = encoded(validated(InternalTestGrant, payload))
+        if effect == "controlled_mail_test":
+            try:
+                payload = encoded(validated(ControlledMailTest, payload))
+            except ValueError:
+                raise RuleViolation("invalid controlled-mail test packet") from None
         if effect not in (
             "offer",
             "brief",
@@ -236,6 +242,7 @@ class Worker:
             "reuse",
             "generation_revision",
             "internal_test",
+            "controlled_mail_test",
         ):
             raise RuleViolation("unsupported approval effect")
         with self.db.transaction() as conn:
@@ -1877,6 +1884,10 @@ class Worker:
             internal_tests = conn.execute(
                 "SELECT state,count(*) n FROM internal_tests GROUP BY state ORDER BY state"
             ).fetchall()
+            controlled_mail_tests = conn.execute(
+                "SELECT data->>'state' state,count(*) n FROM records WHERE kind='ControlledMailTest' "
+                "GROUP BY data->>'state' ORDER BY data->>'state'"
+            ).fetchall()
         data = {
             "at": self.clock().isoformat(),
             "report_timezone": "Asia/Jerusalem",
@@ -1888,6 +1899,7 @@ class Worker:
             "collected_live_revenue_cents": 0,
             "budget": self.budget(),
             "internal_tests": internal_tests,
+            "controlled_mail_tests": controlled_mail_tests,
             "accepted_ads": accepted,
             "estimated_contribution_cents": int(profit),
             "readiness": self.readiness(),

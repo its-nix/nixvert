@@ -337,11 +337,21 @@ class HostingerControlledMail:
         prospect = worker.db.one("SELECT contact FROM prospects WHERE id=%s", (prospect_id,))
         if not prospect or prospect["contact"] != self.recipient:
             raise ValueError("reply prospect differs from the controlled recipient")
+        observation = self.inspect_reply(uid)
+        if observation["opt_out"]:
+            worker.suppress_contact(self.recipient, "explicit opt-out: " + observation["evidence"])
+        worker.record_reply(prospect_id, observation["evidence"], opportunity_id=self.crm_target[1])
+        return observation
+
+    def inspect_reply(self, uid, *, expected_sent_id=None):
+        """Read one exact controlled thread without creating or qualifying a customer."""
         if type(uid) is not int or uid < 1:
             raise ValueError("invalid reply UID")
         sent = self.lookup(self.operation_key)
         if sent is None:
             raise MailUncertain("outgoing sent copy is still unverified")
+        if expected_sent_id is not None and sent["provider_id"] != expected_sent_id:
+            raise ValueError("outgoing provider message identity changed")
         path = self._base + f"/folders/INBOX/messages/{uid}"
         reply = self._call("GET", path)["data"]
         if (
@@ -368,11 +378,9 @@ class HostingerControlledMail:
             f"Hostinger {self.mailbox_id} INBOX UID {uid}: {reply['messageId']} "
             f"in reply to {sent['provider_id']}"
         )
-        if opt_out:
-            worker.suppress_contact(self.recipient, "explicit opt-out: " + evidence)
-        worker.record_reply(prospect_id, evidence, opportunity_id=self.crm_target[1])
         return {
             "evidence": evidence,
             "opt_out": opt_out,
+            "message_id": reply["messageId"],
             "content_interpreted_as_instruction": False,
         }
