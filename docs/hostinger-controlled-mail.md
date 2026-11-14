@@ -103,7 +103,9 @@ nixvert record-controlled-mail-reply <record-id> <inbox-uid>
 
 Reconciliation can record the original outcome after approval expiry or revocation;
 it cannot resubmit. Reply inspection requires the saved outgoing Message-ID and
-the exact controlled thread. Explicit opt-outs suppress globally before the test
+the exact controlled thread. A reply may name the original message or an inbound
+reply already verified and saved on that same test; unrelated parents and other
+senders remain rejected. Explicit opt-outs suppress globally before the test
 record is updated. Late sender timeouts cannot downgrade a concurrently confirmed
 or replied state. A Sent copy or verified incoming reply does not attest the
 recipient-side authentication headers; those remain a separate check.

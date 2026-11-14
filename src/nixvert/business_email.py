@@ -343,7 +343,7 @@ class HostingerControlledMail:
         worker.record_reply(prospect_id, observation["evidence"], opportunity_id=self.crm_target[1])
         return observation
 
-    def inspect_reply(self, uid, *, expected_sent_id=None):
+    def inspect_reply(self, uid, *, expected_sent_id=None, verified_reply_ids=()):
         """Read one exact controlled thread without creating or qualifying a customer."""
         if type(uid) is not int or uid < 1:
             raise ValueError("invalid reply UID")
@@ -357,7 +357,7 @@ class HostingerControlledMail:
         if (
             reply.get("uid") != uid
             or reply.get("path") != "INBOX"
-            or reply.get("inReplyTo") != sent["provider_id"]
+            or reply.get("inReplyTo") not in (sent["provider_id"], *verified_reply_ids)
             or not isinstance(reply.get("from"), dict)
             or reply["from"].get("address") != self.recipient
             or len(reply.get("to", [])) != 1
@@ -376,7 +376,7 @@ class HostingerControlledMail:
         opt_out = first_line in ("no thanks", "unsubscribe", "stop")
         evidence = (
             f"Hostinger {self.mailbox_id} INBOX UID {uid}: {reply['messageId']} "
-            f"in reply to {sent['provider_id']}"
+            f"in reply to {reply['inReplyTo']} (root {sent['provider_id']})"
         )
         return {
             "evidence": evidence,

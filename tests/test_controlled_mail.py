@@ -229,3 +229,36 @@ def test_reply_cannot_bind_to_a_replacement_sent_copy(worker, token, clock, tmp_
         worker.db.one("SELECT data FROM records WHERE id=%s", (sent["id"],))["data"]["state"]
         == "sent_copy_confirmed"
     )
+
+
+@pytest.mark.parametrize("case", ["verified_parent", "unverified_parent", "wrong_sender"])
+def test_stop_can_reply_to_a_previously_verified_reply(worker, token, clock, tmp_path, case):
+    from test_business_email import MailAPI, reply_api
+
+    api = MailAPI()
+    worker.mode = "live"
+    approval_id = approved(worker, token, clock)
+    sent = runner(worker, tmp_path, api).send(approval_id, token=token)
+    runner(worker, tmp_path, reply_api(api)).record_reply(sent["id"], 42, token=token)
+    parent = "<unverified@mail.invalid>" if case == "unverified_parent" else "<reply-42@mail.invalid>"
+    reply = reply_api(api, text="STOP", in_reply_to=parent)
+
+    def nested(method, path, body=None):
+        status, result = reply(method, path.replace("/messages/43", "/messages/42"), body)
+        if path.endswith("/INBOX/messages/43"):
+            result["data"].update(uid=43, messageId="<reply-43@mail.invalid>")
+            if case == "wrong_sender":
+                result["data"]["from"]["address"] = "stranger@example.invalid"
+        return status, result
+
+    mail = runner(worker, tmp_path, nested)
+    if case == "verified_parent":
+        assert mail.record_reply(sent["id"], 43, token=token)["state"] == "opted_out"
+        assert worker.db.one("SELECT 1 FROM suppressions WHERE contact=%s", (mail.recipient,))
+        with pytest.raises(RuleViolation, match="globally suppressed"):
+            mail.send(approval_id, token=token)
+    else:
+        with pytest.raises(ValueError, match="thread"):
+            mail.record_reply(sent["id"], 43, token=token)
+        assert not worker.db.one("SELECT 1 FROM suppressions WHERE contact=%s", (mail.recipient,))
+    assert len(api.sent) == 1

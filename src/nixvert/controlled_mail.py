@@ -213,7 +213,9 @@ class ControlledMailTests:
         if value["receipt"] is None:
             raise RuleViolation("reconcile the outgoing sent copy before recording a reply")
         observed = self._client(value["packet"]).inspect_reply(
-            reply_uid, expected_sent_id=value["receipt"]["provider_id"]
+            reply_uid,
+            expected_sent_id=value["receipt"]["provider_id"],
+            verified_reply_ids=value.get("reply_ids", ()),
         )
         if observed["opt_out"]:
             self.worker.suppress_contact(
