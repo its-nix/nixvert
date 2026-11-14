@@ -39,7 +39,11 @@ def _https_transport(token):
         outgoing = Request(
             "https://api.mail.hostinger.com" + path,
             data=encoded,
-            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+            headers={
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json",
+                "User-Agent": "Nixvert/0.1",
+            },
             method=method,
         )
         try:

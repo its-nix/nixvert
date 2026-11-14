@@ -251,6 +251,7 @@ def test_default_transport_authenticates_only_to_official_https_host(tmp_path, m
         calls.append(request)
         assert request.full_url == "https://api.mail.hostinger.com/api/v1/me"
         assert request.get_header("Authorization") == "Bearer test-secret"
+        assert request.get_header("User-agent") == "Nixvert/0.1"
         assert 0 < timeout <= 30
         result = io.BytesIO(
             json.dumps(
